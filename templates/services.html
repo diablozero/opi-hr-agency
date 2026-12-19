@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Послуги{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-2">Послуги для компаній</h1>
+<p class="text-slate-600 mb-6">Ціни орієнтовні: точну вартість називаємо після знайомства з вакансією.</p>
+<div class="grid sm:grid-cols-2 gap-4">
+    {% for s in services %}
+    <article class="bg-white rounded-xl shadow-sm p-6 flex flex-col">
+        <div class="text-3xl mb-2">{{ s.icon }}</div>
+        <h2 class="text-xl font-semibold">{{ s.name }}</h2>
+        <p class="text-slate-600 mt-2 flex-1">{{ s.text }}</p>
+        <p class="mt-4 font-bold text-brand">{{ s.price }}</p>
+    </article>
+    {% endfor %}
+</div>
+
+<h2 class="text-2xl font-bold mt-10 mb-4">Як ми працюємо</h2>
+<ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    {% for step in ["Обговорюємо вакансію і складаємо профіль посади", "Шукаємо й відбираємо кандидатів", "Організовуємо співбесіди з вами", "Супроводжуємо випробувальний строк"] %}
+    <li class="bg-brand-light rounded-xl p-5">
+        <span class="block text-brand font-bold text-xl">{{ loop.index }}</span>
+        {{ step }}
+    </li>
+    {% endfor %}
+</ol>
+{% endblock %}

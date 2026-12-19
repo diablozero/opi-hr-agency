@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вакансії{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-2">Актуальні вакансії</h1>
+<p class="text-slate-600 mb-6">Для кандидатів наші послуги безкоштовні. Надішліть резюме або зателефонуйте.</p>
+<div class="space-y-3">
+    {% for v in vacancies %}
+    <article class="bg-white rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+            <h2 class="text-lg font-semibold">{{ v.title }}</h2>
+            <p class="text-sm text-slate-600">{{ v.company }} · {{ v.city }} · {{ v.type }}</p>
+        </div>
+        <span class="font-bold text-brand whitespace-nowrap">{{ v.salary }}</span>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}
