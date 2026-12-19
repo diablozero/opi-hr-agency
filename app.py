@@ -5,6 +5,8 @@
 Лабораторна 03: сторінки сайту. Лабораторна 04: база даних SQLite,
 замовлення послуг, кандидати, адмін-панель, ролі користувачів.
 Лабораторна 05: REST API (версії 1 і 2) з документацією Swagger на /apidocs.
+Лабораторна 09: сторінка вакансії, сортування й пагінація, обрані вакансії, статистика,
+експорт CSV, історія статусів кандидата; CSRF-захист, обмеження частоти запитів.
 """
 import os
 from datetime import datetime
@@ -13,6 +15,7 @@ from flasgger import Swagger
 from flask import Flask, g, jsonify, render_template, request, session, url_for
 
 import models
+import security
 import swagger_config
 from routes import admin_bp, api_v1_bp, api_v2_bp, auth_bp, catalog_bp, feedback_bp, pages_bp, vacancies_bp
 
@@ -24,6 +27,12 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 # Ключ для змінювання даних через API (заголовок X-API-Key). Порожній - доступ лише адміністратору сайту.
 app.config["API_KEY"] = os.environ.get("API_KEY", "dev-api-key")
 app.config["JSON_AS_ASCII"] = False
+# Через HTTPS (PythonAnywhere, сервер за Nginx з сертифікатом) cookie сесії передається лише захищеним каналом
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "1"
+# Браузер кешує CSS і JS на добу
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 86400
+# Безпечний <int:...>: реєструється до маршрутів, бо конвертер обирається під час їх додавання
+app.url_map.converters["int"] = security.SafeIntegerConverter
 
 # За Nginx застосунок бачить реальну адресу й протокол клієнта із заголовків X-Forwarded-*
 if os.environ.get("BEHIND_PROXY") == "1":
@@ -31,6 +40,7 @@ if os.environ.get("BEHIND_PROXY") == "1":
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 app.teardown_appcontext(models.close_db)
+security.init_app(app)
 
 for blueprint in (pages_bp, catalog_bp, vacancies_bp, feedback_bp, auth_bp, admin_bp, api_v1_bp, api_v2_bp):
     app.register_blueprint(blueprint)
@@ -95,6 +105,22 @@ def page_not_found(error):
     return render_template("404.html"), 404
 
 
+@app.errorhandler(400)
+def bad_request(error):
+    if wants_json():
+        return jsonify({"error": "Некоректний запит"}), 400
+    csrf = getattr(error, "description", "") == "csrf"
+    return render_template("error.html", code=400, title="Сторінка застаріла" if csrf else "Некоректний запит",
+                           message="Оновіть сторінку й надішліть форму ще раз." if csrf else
+                           "Сервер не зміг обробити запит. Перевірте дані й спробуйте ще раз."), 400
+
+
+@app.errorhandler(429)
+def too_many_requests(error):
+    return render_template("error.html", code=429, title="Забагато спроб",
+                           message="Зачекайте кілька хвилин і спробуйте ще раз."), 429
+
+
 @app.errorhandler(405)
 def method_not_allowed(error):
     if wants_json():
@@ -106,7 +132,9 @@ def method_not_allowed(error):
 def server_error(error):
     if wants_json():
         return jsonify({"error": "Внутрішня помилка сервера"}), 500
-    return "<h1>Внутрішня помилка сервера</h1><p>Спробуйте пізніше.</p>", 500
+    # Користувачу - зрозуміле повідомлення без технічних деталей; подробиці потрапляють у журнал сервера
+    return render_template("error.html", code=500, title="Щось пішло не так",
+                           message="Ми вже знаємо про проблему. Спробуйте пізніше або поверніться на головну."), 500
 
 
 @app.route("/api/")
@@ -127,4 +155,5 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Режим налагодження - лише локально і лише за явним бажанням: FLASK_DEBUG=1 python app.py
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

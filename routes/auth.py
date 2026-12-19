@@ -5,6 +5,7 @@ from functools import wraps
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 
 import models
+from security import LOGIN_LIMIT, client_key, limiter, rate_limit_exceeded
 from validators import validate_registration
 
 auth_bp = Blueprint("auth", __name__)
@@ -42,14 +43,22 @@ def admin_required(view):
 
 def safe_next(target: str) -> str:
     """Повертає адресу для переходу після входу лише в межах сайту (захист від переадресації на чужі сайти)."""
-    return target if target.startswith("/") and not target.startswith("//") else url_for("pages.home")
+    # «/\\evil.com» браузер розуміє як «//evil.com», тому зворотна коса риска теж заборонена
+    is_local = target.startswith("/") and not target.startswith("//") and "\\" not in target
+    return target if is_local else url_for("pages.home")
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
+        # Невдалі спроби рахуються для адреси клієнта; після ліміту форма тимчасово блокується
+        wait = rate_limit_exceeded("login", LOGIN_LIMIT)
+        if wait:
+            flash(f"Забагато невдалих спроб входу. Спробуйте через {wait // 60 + 1} хв.", "error")
+            return render_template("login.html"), 429
         user = models.check_login(request.form.get("email", "").strip(), request.form.get("password", ""))
         if user:
+            limiter.reset(client_key("login"))        # успішний вхід обнуляє лічильник
             session.clear()
             session["user_id"] = user["id"]
             flash(f"Вітаємо, {user['name']}!", "success")
