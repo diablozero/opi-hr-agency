@@ -1,4 +1,5 @@
 """Налаштування документації API (flasgger): загальний опис, схеми даних, ключ доступу."""
+from flasgger import Swagger
 
 TEMPLATE = {
     "swagger": "2.0",
@@ -78,11 +79,15 @@ TEMPLATE = {
     },
 }
 
+# Беремо стандартні налаштування flasgger і змінюємо лише потрібне:
+# без них шаблон сторінки документації отримує порожні значення (None) і ламає JavaScript.
 CONFIG = {
+    **Swagger.DEFAULT_CONFIG,
     "headers": [],
     "specs": [{"endpoint": "apispec", "route": "/apispec.json",
                "rule_filter": lambda rule: rule.rule.startswith("/api/"), "model_filter": lambda tag: True}],
     "static_url_path": "/flasgger_static",
     "swagger_ui": True,
     "specs_route": "/apidocs/",
+    "auth": "{}",       # шаблон flasgger вставляє це значення в JavaScript як є
 }
