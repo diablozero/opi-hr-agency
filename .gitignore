@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Тести
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Редактори та системні файли
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
