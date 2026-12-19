@@ -41,6 +41,7 @@ MENU = [
     ("pages.about", "Про нас"),
     ("feedback.feedback", "Відгуки"),
     ("pages.contacts", "Контакти"),
+    ("pages.api_demo", "API"),
 ]
 
 
