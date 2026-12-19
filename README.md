@@ -1,5 +1,7 @@
 # Кадрове агентство «Крок»
 
+[![tests](https://github.com/diablozero/opi-hr-agency/actions/workflows/tests.yml/badge.svg)](https://github.com/diablozero/opi-hr-agency/actions/workflows/tests.yml)
+
 Вебзастосунок на Flask, який розробляється протягом лабораторних робіт 03–09 з дисципліни «Основи програмної інженерії».
 
 **Автор:** Данилюк Павло, група ІПЗ-21 ([@diablozero](https://github.com/diablozero)).
@@ -24,6 +26,14 @@ flask --app app run --debug
 | адміністратор | `admin@krok.example` | `admin-krok-2026` (можна змінити змінною `ADMIN_PASSWORD`) |
 | клієнт | `client@krok.example` | `client-krok-2026` |
 
+## Тести
+
+```bash
+pytest --cov --cov-report=term-missing
+```
+
+Опис тестів і покриття — у [TESTING.md](TESTING.md).
+
 ## REST API
 
 - версії: `/api/v1` (CRUD) і `/api/v2` (читання з пагінацією), документація — `/apidocs/`;
@@ -38,3 +48,4 @@ flask --app app run --debug
 | 04 | База даних SQLite | [`lab-04`](../../tree/lab-04) | [lab04-report-danyliuk.md](lab-reports/lab04-report-danyliuk.md) |
 | 05 | REST API з документацією | [`lab-05`](../../tree/lab-05) | [lab05-report-danyliuk.md](lab-reports/lab05-report-danyliuk.md) |
 | 06 | Клієнтська частина для API | [`lab-06`](../../tree/lab-06) | [lab06-report-danyliuk.md](lab-reports/lab06-report-danyliuk.md) |
+| 07 | Unit та integration тести | [`lab-07`](../../tree/lab-07) | [TESTING.md](TESTING.md) |

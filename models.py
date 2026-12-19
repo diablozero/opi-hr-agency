@@ -115,6 +115,10 @@ def get_db() -> sqlite3.Connection:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
         g.db.row_factory = sqlite3.Row             # рядки читаються як row["name"]
         g.db.execute("PRAGMA foreign_keys = ON")   # SQLite за замовчуванням ігнорує FOREIGN KEY
+        # Вбудований LIKE в SQLite не враховує регістр лише для латиниці («бух» не знаходить «Бухгалтер»),
+        # тому для пошуку реєструємо власну функцію переведення в нижній регістр, яка знає кирилицю.
+        g.db.create_function("lower_text", 1, lambda text: text.lower() if isinstance(text, str) else text,
+                             deterministic=True)
     return g.db
 
 
@@ -301,8 +305,8 @@ def search_vacancies(query: str = "", city: str = "", min_salary: int = 0, activ
     if active_only:
         sql += " AND is_active = 1"
     if query:
-        sql += " AND (title LIKE ? OR company LIKE ?)"
-        params += [f"%{query}%", f"%{query}%"]
+        sql += " AND (lower_text(title) LIKE ? OR lower_text(company) LIKE ?)"
+        params += [f"%{query.lower()}%"] * 2
     if city:
         sql += " AND city = ?"
         params.append(city)
@@ -367,8 +371,8 @@ def search_candidates(query: str = "", status: str = ""):
            "LEFT JOIN vacancies v ON c.vacancy_id = v.id WHERE 1 = 1")
     params: list = []
     if query:
-        sql += " AND (c.full_name LIKE ? OR c.position LIKE ?)"
-        params += [f"%{query}%", f"%{query}%"]
+        sql += " AND (lower_text(c.full_name) LIKE ? OR lower_text(c.position) LIKE ?)"
+        params += [f"%{query.lower()}%"] * 2
     if status:
         sql += " AND c.status = ?"
         params.append(status)
