@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| 🌐 Робоча версія | ⚠️ з'явиться після розгортання — див. [DEPLOY.md](DEPLOY.md) |
+| 🌐 Робоча версія | **https://taigazero.pythonanywhere.com** (PythonAnywhere) · API: https://taigazero.pythonanywhere.com/apidocs/ |
 | 📦 Репозиторій | https://github.com/diablozero/opi-hr-agency |
 | 📘 Документація | [технічна](docs/ARCHITECTURE.md) · [для користувача](docs/USER_GUIDE.md) · [розгортання](DEPLOY.md) · [Docker](DOCKER.md) · [тести](TESTING.md) · [зміни](CHANGELOG.md) |
 | 🧪 API | `/apidocs/` (Swagger), `postman/postman_collection.json` |
@@ -138,7 +138,7 @@ flask --app app run --debug
 | 06 | Клієнтська частина для API | [`lab-06`](../../tree/lab-06) | [lab06-report-danyliuk.md](lab-reports/lab06-report-danyliuk.md) |
 | 07 | Unit та integration тести | [`lab-07`](../../tree/lab-07) | [TESTING.md](TESTING.md) |
 | 08 | Контейнеризація з Docker | [`lab-08`](../../tree/lab-08) | [lab08-report-danyliuk.md](lab-reports/lab08-report-danyliuk.md), [DOCKER.md](DOCKER.md) |
-| 09 | Завершення розробки та презентація | [`v1.0.0`](../../releases/tag/v1.0.0) | [lab09-report-danyliuk.md](lab-reports/lab09-report-danyliuk.md), [презентація](docs/presentation/) |
+| 09 | Завершення розробки та презентація | [`v1.0.0`](../../tree/v1.0.0) | [lab09-report-danyliuk.md](lab-reports/lab09-report-danyliuk.md), [презентація](docs/presentation/) |
 
 ## Висновки
 
