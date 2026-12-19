@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, field, button %}
+{% block title %}{{ 'Нова послуга' if is_new else 'Редагування послуги' }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">{{ 'Нова послуга' if is_new else 'Редагування послуги' }}</h1>
+{{ admin_nav('services') }}
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-xl space-y-4">
+    {{ field('name', 'Назва', service.name) }}
+    <div>
+        <label for="description" class="block text-sm font-semibold mb-1">Опис</label>
+        <textarea id="description" name="description" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ service.description }}</textarea>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+        {{ field('price', 'Ціна, грн', service.price, 'number', attrs='min="0" step="0.01"') }}
+        {{ field('icon', 'Іконка (емодзі)', service.icon, required=false) }}
+    </div>
+    <div class="flex gap-3">{{ button('Зберегти') }} <a href="{{ url_for('admin.services') }}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">Скасувати</a></div>
+</form>
+{% endblock %}

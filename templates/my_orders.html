@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Кабінет{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-1">Мої замовлення</h1>
+<p class="text-slate-600 mb-6">{{ current_user.name }} · {{ current_user.email }}</p>
+{% for order, items in orders %}
+<article class="bg-white rounded-xl shadow-sm p-5 mb-4">
+    <div class="flex flex-wrap justify-between gap-2 mb-3">
+        <h2 class="font-semibold text-lg">Замовлення №{{ order.id }} <span class="text-sm text-slate-500 font-normal">від {{ order.date[:16] }}</span></h2>
+        {{ status_badge(order.status) }}
+    </div>
+    <ul class="text-slate-700 space-y-1">
+        {% for item in items %}<li>{{ item.name }} × {{ item.quantity }} — {{ (item.unit_price * item.quantity)|money }}</li>{% endfor %}
+    </ul>
+    <p class="mt-3 font-bold">Разом: {{ order.total_price|money }}</p>
+</article>
+{% else %}
+<p class="text-slate-600">Замовлень поки немає. <a href="{{ url_for('catalog.services') }}" class="text-brand underline">Оберіть послуги</a></p>
+{% endfor %}
+{% endblock %}

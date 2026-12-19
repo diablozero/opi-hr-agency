@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, button %}
+{% block title %}Заявка{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Заявка на послуги</h1>
+{% if lines %}
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto mb-6">
+    <table class="w-full text-left">
+        <thead class="bg-slate-100 text-sm text-slate-600">
+            <tr><th class="p-3">Послуга</th><th class="p-3">Ціна</th><th class="p-3">Кількість</th><th class="p-3">Разом</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for line in lines %}
+            <tr>
+                <td class="p-3">{{ line.service.icon }} {{ line.service.name }}</td>
+                <td class="p-3 whitespace-nowrap">{{ line.service.price|money }}</td>
+                <td class="p-3">
+                    <form action="{{ url_for('catalog.update_cart', service_id=line.service.id) }}" method="post" class="flex items-center gap-2">
+                        <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ max_quantity }}"
+                               class="w-20 rounded-lg border border-slate-300 p-1" aria-label="Кількість: {{ line.service.name }}">
+                        <button class="text-sm text-brand hover:underline cursor-pointer">Оновити</button>
+                    </form>
+                    <p class="text-xs text-slate-500 mt-1">0 — прибрати із заявки</p>
+                </td>
+                <td class="p-3 whitespace-nowrap font-semibold">{{ line.subtotal|money }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-xl font-bold mb-8">Орієнтовна вартість: {{ total|money }}</p>
+
+<h2 class="text-2xl font-semibold mb-3">Дані компанії</h2>
+{% if not current_user %}
+<p class="text-sm text-slate-600 mb-4"><a href="{{ url_for('auth.login', next=request.path) }}" class="text-brand underline">Увійдіть</a>, щоб замовлення зберігалося в історії вашого кабінету.</p>
+{% endif %}
+<form action="{{ url_for('catalog.checkout') }}" method="post" class="max-w-lg space-y-4">
+    {{ field('company', 'Назва компанії', current_user.name if current_user else '') }}
+    {{ field('email', 'Email', current_user.email if current_user else '', 'email') }}
+    {{ field('phone', 'Телефон', '', 'tel', attrs='placeholder="+380 50 123 45 67"') }}
+    <div>
+        <label for="comment" class="block text-sm font-semibold mb-1">Коментар (посада, кількість людей, терміни)</label>
+        <textarea id="comment" name="comment" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+    </div>
+    {{ button('Оформити замовлення') }}
+</form>
+{% else %}
+<p class="text-slate-600">Заявка порожня. <a href="{{ url_for('catalog.services') }}" class="text-brand underline">Перейти до послуг</a></p>
+{% endif %}
+{% endblock %}

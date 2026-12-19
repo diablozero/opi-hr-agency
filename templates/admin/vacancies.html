@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, delete_form %}
+{% block title %}Вакансії — адмін-панель{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Адмін-панель</h1>
+{{ admin_nav('vacancies') }}
+<a href="{{ url_for('admin.vacancy_form') }}" class="inline-block mb-4 bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold">+ Додати вакансію</a>
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="min-w-full">
+        <thead class="bg-slate-100"><tr><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">№</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Посада</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Місто</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Зарплата</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Стан</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дії</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+        {% for v in vacancies %}
+            <tr class="hover:bg-slate-50 {{ 'text-slate-400' if not v.is_active }}">
+                <td class="p-3">{{ v.id }}</td>
+                <td class="p-3">{{ v.title }}<div class="text-sm text-slate-500">{{ v.company }} · {{ v.employment }}</div></td>
+                <td class="p-3">{{ v.city }}</td>
+                <td class="p-3 whitespace-nowrap">{{ v|salary }}</td>
+                <td class="p-3">{{ 'активна' if v.is_active else 'прихована' }}</td>
+                <td class="p-3 whitespace-nowrap text-sm">
+                    <a href="{{ url_for('admin.vacancy_form', vacancy_id=v.id) }}" class="text-brand hover:underline mr-3">Змінити</a>
+                    {{ delete_form(url_for('admin.delete_vacancy', vacancy_id=v.id), 'Видалити вакансію «' ~ v.title ~ '»?') }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

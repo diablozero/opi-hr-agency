@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, button %}
+{% block title %}Вхід{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-xl shadow-sm p-6">
+    <h1 class="text-2xl font-bold mb-4">Вхід</h1>
+    <form method="post" class="space-y-4">
+        {{ field('email', 'Email', request.form.email, 'email', attrs='autocomplete="username"') }}
+        {{ field('password', 'Пароль', '', 'password', attrs='autocomplete="current-password"') }}
+        {{ button('Увійти') }}
+    </form>
+    <p class="text-sm text-slate-600 mt-4">Немає облікового запису? <a href="{{ url_for('auth.register') }}" class="text-brand underline">Зареєструйте компанію</a></p>
+</div>
+{% endblock %}

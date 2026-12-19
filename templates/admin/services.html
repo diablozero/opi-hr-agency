@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, delete_form %}
+{% block title %}Послуги — адмін-панель{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Адмін-панель</h1>
+{{ admin_nav('services') }}
+<a href="{{ url_for('admin.service_form') }}" class="inline-block mb-4 bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold">+ Додати послугу</a>
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="min-w-full">
+        <thead class="bg-slate-100"><tr><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">№</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Послуга</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Ціна</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дії</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+        {% for s in services %}
+            <tr class="hover:bg-slate-50">
+                <td class="p-3">{{ s.id }}</td>
+                <td class="p-3">{{ s.icon }} {{ s.name }}<div class="text-sm text-slate-500 max-w-md truncate">{{ s.description }}</div></td>
+                <td class="p-3 whitespace-nowrap">{{ s.price|money }}</td>
+                <td class="p-3 whitespace-nowrap text-sm">
+                    <a href="{{ url_for('admin.service_form', service_id=s.id) }}" class="text-brand hover:underline mr-3">Змінити</a>
+                    {{ delete_form(url_for('admin.delete_service', service_id=s.id), 'Видалити послугу «' ~ s.name ~ '»?') }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

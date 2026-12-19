@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, button %}
+{% block title %}Реєстрація{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white rounded-xl shadow-sm p-6">
+    <h1 class="text-2xl font-bold mb-4">Реєстрація компанії</h1>
+    <form method="post" class="space-y-4">
+        {{ field('name', 'Назва компанії або ваше ім\'я', form.name) }}
+        {{ field('email', 'Email', form.email, 'email', attrs='autocomplete="username"') }}
+        {{ field('password', 'Пароль (щонайменше 8 символів)', '', 'password', attrs='autocomplete="new-password" minlength="8"') }}
+        {{ field('password2', 'Повторіть пароль', '', 'password', attrs='autocomplete="new-password"') }}
+        {{ button('Зареєструватися') }}
+    </form>
+</div>
+{% endblock %}

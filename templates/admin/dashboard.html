@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, status_badge, delete_form %}
+{% block title %}Адмін-панель{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Адмін-панель</h1>
+{{ admin_nav('dashboard') }}
+
+<div class="grid md:grid-cols-2 gap-4 mb-8">
+    {% for title, counts in [('Замовлення за статусами', order_counts), ('Кандидати за статусами', candidate_counts)] %}
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">{{ title }}</h2>
+        <ul class="space-y-1">
+            {% for status, n in counts.items() %}<li class="flex justify-between">{{ status_badge(status) }}<b>{{ n }}</b></li>{% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</div>
+
+<section class="mb-10">
+    <h2 class="text-2xl font-semibold mb-3">Замовлення</h2>
+    {% if orders %}
+    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-slate-100"><tr><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">№</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Компанія</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Контакти</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Сума</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Статус</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дата</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дії</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+            {% for o in orders %}
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3">{{ o.id }}</td>
+                    <td class="p-3">{{ o.company }}{% if o.user_id %} <span title="зареєстрований клієнт">👤</span>{% endif %}</td>
+                    <td class="p-3 text-sm">{{ o.email }}<br>{{ o.phone }}</td>
+                    <td class="p-3 whitespace-nowrap">{{ o.total_price|money }}</td>
+                    <td class="p-3">{{ status_badge(o.status) }}</td>
+                    <td class="p-3 whitespace-nowrap text-sm">{{ o.date[:16] }}</td>
+                    <td class="p-3 whitespace-nowrap text-sm">
+                        <a href="{{ url_for('admin.order_details', order_id=o.id) }}" class="text-brand hover:underline mr-3">Деталі</a>
+                        {{ delete_form(url_for('admin.delete_order', order_id=o.id), 'Видалити замовлення №' ~ o.id ~ '?') }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="text-slate-600">Замовлень поки немає.</p>{% endif %}
+</section>
+
+<section>
+    <h2 class="text-2xl font-semibold mb-3">Відгуки</h2>
+    {% if feedback %}
+    <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-slate-100"><tr><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">№</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Ім'я</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Email</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Повідомлення</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дата</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Дії</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+            {% for f in feedback %}
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3">{{ f.id }}</td>
+                    <td class="p-3">{{ f.name }}</td>
+                    <td class="p-3 text-sm">{{ f.email }}</td>
+                    <td class="p-3"><div class="max-w-xs truncate" title="{{ f.message }}">{{ f.message }}</div></td>
+                    <td class="p-3 whitespace-nowrap text-sm">{{ f.created_at[:16] }}</td>
+                    <td class="p-3 text-sm">{{ delete_form(url_for('admin.delete_feedback', feedback_id=f.id), 'Видалити відгук №' ~ f.id ~ '?') }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<p class="text-slate-600">Відгуків поки немає.</p>{% endif %}
+</section>
+{% endblock %}
