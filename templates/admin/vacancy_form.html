@@ -4,7 +4,7 @@
 {% block content %}
 <h1 class="text-3xl font-bold mb-4">{{ 'Нова вакансія' if is_new else 'Редагування вакансії' }}</h1>
 {{ admin_nav('vacancies') }}
-<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">{{ csrf_field() }}
     <div class="sm:col-span-2">{{ field('title', 'Посада', vacancy.title) }}</div>
     {{ field('company', 'Компанія', vacancy.company) }}
     {{ field('city', 'Місто', vacancy.city) }}
@@ -16,7 +16,11 @@
             {% for e in employment_types %}<option {{ 'selected' if e == vacancy.employment }}>{{ e }}</option>{% endfor %}
         </select>
     </div>
-    <label class="flex items-center gap-2 mt-6"><input type="checkbox" name="is_active" value="1" {{ 'checked' if vacancy.is_active in (1, '1', 'on') }}> Показувати на сайті</label>
+    <div class="sm:col-span-2">
+        <label for="description" class="block text-sm font-semibold mb-1">Опис вакансії <span class="font-normal text-slate-500">(обов'язки, вимоги, умови; кожен пункт з нового рядка)</span></label>
+        <textarea id="description" name="description" rows="7" maxlength="3000" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ vacancy.description or '' }}</textarea>
+    </div>
+    <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" {{ 'checked' if vacancy.is_active in (1, '1', 'on') }}> Показувати на сайті</label>
     <div class="sm:col-span-2 flex gap-3">{{ button('Зберегти') }} <a href="{{ url_for('admin.vacancies') }}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">Скасувати</a></div>
 </form>
 {% endblock %}

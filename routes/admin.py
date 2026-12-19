@@ -1,7 +1,11 @@
 """Адмін-панель: замовлення, відгуки, послуги, вакансії, кандидати. Доступна лише ролі admin."""
+import csv
+import io
+import re
 import sqlite3
+from datetime import datetime
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 
 import models
 from validators import EMPLOYMENT_TYPES, validate_candidate, validate_service, validate_vacancy
@@ -183,12 +187,14 @@ def candidate_details(candidate_id):
         abort(404)
     if request.method == "POST":
         try:
-            models.update_candidate(candidate_id, request.form.get("status", ""), request.form.get("notes", "").strip())
+            models.update_candidate(candidate_id, request.form.get("status", ""),
+                                    request.form.get("notes", "").strip()[:1000])
             flash("Дані кандидата оновлено.", "success")
         except ValueError:
             flash("Невідомий статус кандидата.", "error")
         return redirect(url_for("admin.candidate_details", candidate_id=candidate_id))
-    return render_template("admin/candidate_details.html", candidate=candidate, statuses=models.CANDIDATE_STATUSES)
+    return render_template("admin/candidate_details.html", candidate=candidate, statuses=models.CANDIDATE_STATUSES,
+                           history=models.get_candidate_history(candidate_id))
 
 
 @admin_bp.route("/candidates/<int:candidate_id>/delete", methods=["POST"])
@@ -197,3 +203,58 @@ def delete_candidate(candidate_id):
     models.delete_candidate(candidate_id)
     flash("Кандидата видалено.", "success")
     return redirect(url_for("admin.candidates"))
+
+
+# ------------------------------------------------- статистика (лабораторна 09)
+
+@admin_bp.route("/statistics")
+@admin_required
+def statistics():
+    return render_template("admin/statistics.html", stats=models.get_statistics())
+
+
+# ------------------------------------------------- експорт CSV (лабораторна 09)
+
+def csv_safe(value):
+    """Захист від CSV-ін'єкції: Excel виконує клітинки, що починаються з =, +, -, @, як формули."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        if re.fullmatch(r"\+[\d\s()-]+", value):            # звичайний телефон «+380...» - не формула
+            return value
+        return "'" + value
+    return value
+
+
+def csv_response(filename: str, header: list, rows) -> Response:
+    """CSV у UTF-8 з BOM (Excel тоді правильно показує кирилицю) і розділювачем «;»."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(header)
+    writer.writerows([csv_safe(v) for v in row] for row in rows)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    return Response("\ufeff" + buffer.getvalue(), mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}-{stamp}.csv"'})
+
+
+@admin_bp.route("/candidates/export.csv")
+@admin_required
+def export_candidates():
+    """Кандидати з тими самими фільтрами, що й на сторінці списку."""
+    rows = models.search_candidates(request.args.get("q", "").strip(), request.args.get("status", ""))
+    return csv_response(
+        "candidates",
+        ["id", "ПІБ", "Email", "Телефон", "Посада", "Стаж", "Бажана зарплата", "Вакансія", "Статус", "Нотатки", "Дата"],
+        [(c["id"], c["full_name"], c["email"], c["phone"], c["position"], c["experience"], c["expected_salary"],
+          c["vacancy_title"] or "", c["status"], c["notes"], c["created_at"]) for c in rows],
+    )
+
+
+@admin_bp.route("/orders/export.csv")
+@admin_required
+def export_orders():
+    rows = models.get_orders()
+    return csv_response(
+        "orders",
+        ["id", "Компанія", "Email", "Телефон", "Сума, грн", "Статус", "Дата", "Коментар"],
+        [(o["id"], o["company"], o["email"], o["phone"], o["total_price"], o["status"], o["date"], o["comment"])
+         for o in rows],
+    )

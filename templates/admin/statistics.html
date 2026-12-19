@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, status_badge %}
+{% block title %}Статистика — адмін-панель{% endblock %}
+
+{# Горизонтальна діаграма на CSS: довжина смуги пропорційна значенню, число підписане поруч.
+   Без бібліотек графіків: сторінка легка і працює навіть без JavaScript. #}
+{% macro bars(items, fmt='') %}
+{% set top = (items|map(attribute='value')|max) if items else 0 %}
+<ul class="space-y-2">
+    {% for item in items %}
+    <li>
+        <div class="flex justify-between gap-3 text-sm"><span class="truncate">{{ item.label }}</span><b class="whitespace-nowrap">{{ item.value|money if fmt == 'money' else item.value|int }}</b></div>
+        <div class="mt-1 h-2.5 rounded-full bg-slate-100" aria-hidden="true">
+            <div class="h-2.5 rounded-full bg-brand" style="width: {{ (100 * item.value / top)|round(1) if top else 0 }}%"></div>
+        </div>
+    </li>
+    {% else %}
+    <li class="text-sm text-slate-500">Даних ще немає.</li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Адмін-панель</h1>
+{{ admin_nav('stats') }}
+
+{% set t = stats.totals %}
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+    {% for label, value in [('Активних вакансій', t.vacancies), ('Кандидатів у базі', t.candidates),
+                            ('Замовлень (без скасованих)', t.orders), ('Сума замовлень', t.revenue|money),
+                            ('Працевлаштовано', t.hire_rate ~ ' %')] %}
+    <div class="bg-white rounded-xl shadow-sm p-4">
+        <p class="text-sm text-slate-500">{{ label }}</p>
+        <p class="mt-1 text-2xl font-bold text-brand">{{ value }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Воронка кандидатів</h2>
+        {% set funnel = [] %}{% for s, n in stats.candidates_by_status.items() %}{% set _ = funnel.append({'label': s, 'value': n}) %}{% endfor %}
+        {{ bars(funnel) }}
+    </section>
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Вакансії за містами</h2>
+        {{ bars(stats.vacancies_by_city) }}
+    </section>
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Очікувана зарплата за посадами (середня)</h2>
+        {{ bars(stats.salary_by_position, 'money') }}
+    </section>
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Сума замовлень за місяцями</h2>
+        {{ bars(stats.revenue_by_month, 'money') }}
+    </section>
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Замовлення за статусами</h2>
+        <ul class="space-y-1">
+            {% for status, n in stats.orders_by_status.items() %}<li class="flex justify-between">{{ status_badge(status) }}<b>{{ n }}</b></li>{% endfor %}
+        </ul>
+    </section>
+    <section class="bg-white rounded-xl shadow-sm p-5">
+        <h2 class="font-semibold mb-3">Найпопулярніші вакансії (відгуків)</h2>
+        <ol class="list-decimal ml-5 space-y-1">
+            {% for v in stats.popular_vacancies %}
+            <li><a href="{{ url_for('admin.vacancy_form', vacancy_id=v.id) }}" class="hover:text-brand hover:underline">{{ v.title }}</a> <span class="text-sm text-slate-500">({{ v.company }})</span> — <b>{{ v.n }}</b></li>
+            {% else %}
+            <li class="list-none -ml-5 text-sm text-slate-500">Відгуків на вакансії ще немає.</li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
+{% endblock %}

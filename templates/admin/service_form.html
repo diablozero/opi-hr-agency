@@ -4,7 +4,7 @@
 {% block content %}
 <h1 class="text-3xl font-bold mb-4">{{ 'Нова послуга' if is_new else 'Редагування послуги' }}</h1>
 {{ admin_nav('services') }}
-<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-xl space-y-4">
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-xl space-y-4">{{ csrf_field() }}
     {{ field('name', 'Назва', service.name) }}
     <div>
         <label for="description" class="block text-sm font-semibold mb-1">Опис</label>

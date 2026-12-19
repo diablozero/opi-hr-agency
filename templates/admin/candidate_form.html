@@ -4,7 +4,7 @@
 {% block content %}
 <h1 class="text-3xl font-bold mb-4">Новий кандидат</h1>
 {{ admin_nav('candidates') }}
-<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">{{ csrf_field() }}
     <div class="sm:col-span-2">{{ field('full_name', 'Прізвище та ім\'я', form.full_name) }}</div>
     {{ field('email', 'Email', form.email, 'email') }}
     {{ field('phone', 'Телефон', form.phone, 'tel') }}
