@@ -1,0 +1,7 @@
+[run]
+source = .
+omit =
+    tests/*
+    .venv/*
+    seed_data.py
+    tools/*
