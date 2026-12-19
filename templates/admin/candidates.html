@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, status_badge %}
+{% block title %}Кандидати — адмін-панель{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Адмін-панель</h1>
+{{ admin_nav('candidates') }}
+<div class="flex flex-wrap gap-3 items-end justify-between mb-4">
+    <form method="get" class="flex flex-wrap gap-2 items-end">
+        <div>
+            <label for="q" class="block text-sm font-semibold mb-1">ПІБ або посада</label>
+            <input id="q" name="q" value="{{ filters.q }}" class="rounded-lg border border-slate-300 px-3 py-2">
+        </div>
+        <div>
+            <label for="status" class="block text-sm font-semibold mb-1">Статус</label>
+            <select id="status" name="status" class="rounded-lg border border-slate-300 px-3 py-2">
+                <option value="">усі</option>
+                {% for s in statuses %}<option {{ 'selected' if s == filters.status }}>{{ s }}</option>{% endfor %}
+            </select>
+        </div>
+        <button class="bg-brand text-white px-4 py-2 rounded-lg font-semibold cursor-pointer">Знайти</button>
+    </form>
+    <a href="{{ url_for('admin.new_candidate') }}" class="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold">+ Додати кандидата</a>
+</div>
+<p class="text-sm text-slate-600 mb-2">Знайдено: {{ candidates|length }}</p>
+<div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+    <table class="min-w-full">
+        <thead class="bg-slate-100"><tr><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">№</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Кандидат</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Посада</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Стаж</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Зарплата</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Вакансія</th><th class="p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Статус</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+        {% for c in candidates %}
+            <tr class="hover:bg-slate-50">
+                <td class="p-3">{{ c.id }}</td>
+                <td class="p-3"><a href="{{ url_for('admin.candidate_details', candidate_id=c.id) }}" class="text-brand hover:underline">{{ c.full_name }}</a></td>
+                <td class="p-3">{{ c.position }}</td>
+                <td class="p-3">{{ c.experience }} р.</td>
+                <td class="p-3 whitespace-nowrap">{{ c.expected_salary|money }}</td>
+                <td class="p-3 text-sm">{{ c.vacancy_title or '—' }}</td>
+                <td class="p-3">{{ status_badge(c.status) }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="p-3 text-slate-600">Кандидатів не знайдено.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

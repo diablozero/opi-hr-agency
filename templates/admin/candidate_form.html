@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, field, button %}
+{% block title %}Новий кандидат{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Новий кандидат</h1>
+{{ admin_nav('candidates') }}
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">
+    <div class="sm:col-span-2">{{ field('full_name', 'Прізвище та ім\'я', form.full_name) }}</div>
+    {{ field('email', 'Email', form.email, 'email') }}
+    {{ field('phone', 'Телефон', form.phone, 'tel') }}
+    {{ field('position', 'Бажана посада', form.position) }}
+    <div>
+        <label for="vacancy_id" class="block text-sm font-semibold mb-1">Вакансія</label>
+        <select id="vacancy_id" name="vacancy_id" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="">без вакансії</option>
+            {% for v in vacancies %}<option value="{{ v.id }}" {{ 'selected' if form.vacancy_id == v.id|string }}>{{ v.title }} ({{ v.company }})</option>{% endfor %}
+        </select>
+    </div>
+    {{ field('experience', 'Стаж, років', form.experience, 'number', attrs='min="0" max="60"') }}
+    {{ field('expected_salary', 'Бажана зарплата, грн', form.expected_salary, 'number', attrs='min="0" step="500"') }}
+    <div class="sm:col-span-2">
+        <label for="notes" class="block text-sm font-semibold mb-1">Нотатки рекрутера</label>
+        <textarea id="notes" name="notes" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ form.notes }}</textarea>
+    </div>
+    <div class="sm:col-span-2">{{ button('Додати') }}</div>
+</form>
+{% endblock %}

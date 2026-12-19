@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, button %}
+{% block title %}Резюме{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-2">Надіслати резюме</h1>
+{% if vacancy %}
+<p class="text-slate-600 mb-6">Вакансія: <b>{{ vacancy.title }}</b> ({{ vacancy.company }}, {{ vacancy.city }})</p>
+{% else %}
+<p class="text-slate-600 mb-6">Залиште дані — рекрутер підбере вакансії під ваш досвід.</p>
+{% endif %}
+<form method="post" class="bg-white rounded-xl shadow-sm p-6 max-w-2xl grid sm:grid-cols-2 gap-4">
+    <div class="sm:col-span-2">{{ field('full_name', 'Прізвище та ім\'я', form.full_name) }}</div>
+    {{ field('email', 'Email', form.email, 'email') }}
+    {{ field('phone', 'Телефон', form.phone, 'tel', attrs='placeholder="+380 50 123 45 67"') }}
+    <div class="sm:col-span-2">{{ field('position', 'Бажана посада', form.position or (vacancy.title if vacancy else '')) }}</div>
+    {{ field('experience', 'Стаж, років', form.experience, 'number', attrs='min="0" max="60"') }}
+    {{ field('expected_salary', 'Бажана зарплата, грн', form.expected_salary, 'number', attrs='min="0" step="500"') }}
+    <div class="sm:col-span-2">
+        <label for="notes" class="block text-sm font-semibold mb-1">Коротко про себе</label>
+        <textarea id="notes" name="notes" rows="4" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ form.notes }}</textarea>
+    </div>
+    <p class="sm:col-span-2 text-xs text-slate-500">Надсилаючи форму, ви погоджуєтеся на обробку персональних даних для пошуку роботи.</p>
+    <div class="sm:col-span-2">{{ button('Надіслати') }}</div>
+</form>
+{% endblock %}

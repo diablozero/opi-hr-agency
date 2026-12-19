@@ -14,25 +14,37 @@
         }
     </style>
 </head>
+{% macro user_links(cls) %}
+    <a href="{{ url_for('catalog.cart') }}" class="{{ cls }}">Заявка{% if cart_count %} <span class="ml-1 rounded-full bg-amber-300 px-2 text-xs font-bold text-slate-900">{{ cart_count }}</span>{% endif %}</a>
+    {% if current_user %}
+        {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}" class="{{ cls }}">Адмін-панель</a>
+        {% else %}<a href="{{ url_for('auth.my_orders') }}" class="{{ cls }}">Кабінет</a>{% endif %}
+        <form action="{{ url_for('auth.logout') }}" method="post" class="inline"><button class="{{ cls }} cursor-pointer w-full text-left">Вийти</button></form>
+    {% else %}
+        <a href="{{ url_for('auth.login') }}" class="{{ cls }}">Увійти</a>
+    {% endif %}
+{% endmacro %}
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
     <nav class="bg-brand text-white shadow">
         <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="{{ url_for('home') }}" class="flex items-center gap-2 text-xl font-bold">
+            <a href="{{ url_for('pages.home') }}" class="flex items-center gap-2 text-xl font-bold">
                 <span class="bg-white text-brand rounded-lg w-9 h-9 grid place-items-center">К</span>
                 Крок
             </a>
 
             <!-- Меню для широких екранів -->
-            <div class="hidden md:flex gap-1">
+            <div class="hidden lg:flex gap-1 items-center">
                 {% for endpoint, title in menu %}
                 <a href="{{ url_for(endpoint) }}"
                    class="px-3 py-2 rounded-lg transition-colors {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
                 {% endfor %}
+                <span class="w-px h-6 bg-white/30 mx-2"></span>
+                {{ user_links('px-3 py-2 rounded-lg hover:bg-brand-dark') }}
             </div>
 
             <!-- Кнопка меню для телефонів -->
             <button id="menu-button" type="button" aria-label="Відкрити меню" aria-expanded="false"
-                    class="md:hidden p-2 rounded-lg hover:bg-brand-dark">
+                    class="lg:hidden p-2 rounded-lg hover:bg-brand-dark">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path id="menu-icon" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -40,21 +52,27 @@
         </div>
 
         <!-- Меню для телефонів (приховане, доки не натиснуто кнопку) -->
-        <div id="mobile-menu" class="hidden md:hidden px-4 pb-3">
+        <div id="mobile-menu" class="hidden lg:hidden px-4 pb-3">
             {% for endpoint, title in menu %}
             <a href="{{ url_for(endpoint) }}"
                class="block px-3 py-2 rounded-lg {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
             {% endfor %}
+            <div class="border-t border-white/30 mt-2 pt-2">{{ user_links('block px-3 py-2 rounded-lg hover:bg-brand-dark') }}</div>
         </div>
     </nav>
 
     <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="mb-4 rounded-lg border px-4 py-3 {{ 'border-red-300 bg-red-50 text-red-800' if category == 'error' else 'border-emerald-300 bg-emerald-50 text-emerald-800' }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
     <footer class="bg-slate-800 text-slate-300 text-sm">
         <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 justify-between">
-            <span>© 2026 Кадрове агентство «Крок». Навчальний проєкт.</span>
+            <span>© {{ current_year }} Кадрове агентство «Крок». Навчальний проєкт.</span>
             <span>Луцьк · пн–пт 9:00–18:00</span>
         </div>
     </footer>

@@ -1,17 +1,51 @@
 {% extends "base.html" %}
 {% block title %}Вакансії{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-2">Актуальні вакансії</h1>
-<p class="text-slate-600 mb-6">Для кандидатів наші послуги безкоштовні. Надішліть резюме або зателефонуйте.</p>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-3xl font-bold mb-2">Актуальні вакансії</h1>
+        <p class="text-slate-600">Для кандидатів наші послуги безкоштовні.</p>
+    </div>
+    <a href="{{ url_for('vacancies.apply') }}" class="border border-brand text-brand hover:bg-brand-light px-4 py-2 rounded-lg font-semibold">Надіслати резюме</a>
+</div>
+
+<form method="get" class="bg-white rounded-xl shadow-sm p-4 mb-6 grid sm:grid-cols-4 gap-3 items-end">
+    <div class="sm:col-span-2">
+        <label for="q" class="block text-sm font-semibold mb-1">Посада або компанія</label>
+        <input id="q" name="q" value="{{ filters.q }}" placeholder="наприклад, бухгалтер" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+    </div>
+    <div>
+        <label for="city" class="block text-sm font-semibold mb-1">Місто</label>
+        <select id="city" name="city" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="">усі</option>
+            {% for c in cities %}<option {{ 'selected' if c == filters.city }}>{{ c }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="min_salary" class="block text-sm font-semibold mb-1">Зарплата від, грн</label>
+        <input id="min_salary" name="min_salary" type="number" min="0" step="1000" value="{{ filters.min_salary }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+    </div>
+    <div class="sm:col-span-4 flex gap-3">
+        <button class="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold cursor-pointer">Знайти</button>
+        <a href="{{ url_for('vacancies.vacancies') }}" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">Скинути</a>
+    </div>
+</form>
+
+<p class="text-sm text-slate-600 mb-3">Знайдено вакансій: {{ vacancies|length }}</p>
 <div class="space-y-3">
     {% for v in vacancies %}
-    <article class="bg-white rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <article class="bg-white rounded-xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h2 class="text-lg font-semibold">{{ v.title }}</h2>
-            <p class="text-sm text-slate-600">{{ v.company }} · {{ v.city }} · {{ v.type }}</p>
+            <p class="text-sm text-slate-600">{{ v.company }} · {{ v.city }} · {{ v.employment }}</p>
         </div>
-        <span class="font-bold text-brand whitespace-nowrap">{{ v.salary }}</span>
+        <div class="flex items-center gap-4">
+            <span class="font-bold text-brand whitespace-nowrap">{{ v|salary }}</span>
+            <a href="{{ url_for('vacancies.apply', vacancy_id=v.id) }}" class="bg-brand hover:bg-brand-dark text-white px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap">Відгукнутися</a>
+        </div>
     </article>
+    {% else %}
+    <p class="text-slate-600">За вашим запитом вакансій немає. Спробуйте змінити фільтри або <a href="{{ url_for('vacancies.apply') }}" class="text-brand underline">надішліть резюме</a> — ми запропонуємо варіанти.</p>
     {% endfor %}
 </div>
 {% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import admin_nav, status_badge, button, delete_form %}
+{% block title %}{{ candidate.full_name }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">{{ candidate.full_name }}</h1>
+{{ admin_nav('candidates') }}
+<div class="grid md:grid-cols-2 gap-6">
+    <section class="bg-white rounded-xl shadow-sm p-5 space-y-1">
+        <p><b>Email:</b> {{ candidate.email }}</p>
+        <p><b>Телефон:</b> {{ candidate.phone }}</p>
+        <p><b>Бажана посада:</b> {{ candidate.position }}</p>
+        <p><b>Стаж:</b> {{ candidate.experience }} р.</p>
+        <p><b>Бажана зарплата:</b> {{ candidate.expected_salary|money }}</p>
+        <p><b>Вакансія:</b> {{ candidate.vacancy_title or 'без вакансії' }}</p>
+        <p><b>Резюме надійшло:</b> {{ candidate.created_at[:16] }}</p>
+        <p><b>Статус:</b> {{ status_badge(candidate.status) }}</p>
+    </section>
+    <form method="post" class="bg-white rounded-xl shadow-sm p-5 space-y-3">
+        <h2 class="font-semibold">Робота з кандидатом</h2>
+        <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2" aria-label="Статус кандидата">
+            {% for s in statuses %}<option {{ 'selected' if s == candidate.status }}>{{ s }}</option>{% endfor %}
+        </select>
+        <textarea name="notes" rows="5" class="w-full rounded-lg border border-slate-300 px-3 py-2" aria-label="Нотатки">{{ candidate.notes }}</textarea>
+        {{ button('Зберегти') }}
+    </form>
+</div>
+<div class="mt-6 flex gap-6">
+    <a href="{{ url_for('admin.candidates') }}" class="text-brand hover:underline">← До списку кандидатів</a>
+    {{ delete_form(url_for('admin.delete_candidate', candidate_id=candidate.id), 'Видалити кандидата?') }}
+</div>
+{% endblock %}

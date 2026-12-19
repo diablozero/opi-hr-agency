@@ -1,0 +1,37 @@
+{# Спільні фрагменти шаблонів #}
+
+{% macro field(name, label, value='', type='text', required=true, attrs='') %}
+<div>
+    <label for="{{ name }}" class="block text-sm font-semibold mb-1">{{ label }}</label>
+    <input type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}" {{ 'required' if required }} {{ attrs|safe }}
+           class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand focus:outline-none">
+</div>
+{% endmacro %}
+
+{% macro button(text, kind='primary') %}
+<button type="submit" class="rounded-lg px-4 py-2 font-semibold cursor-pointer {{ 'bg-brand text-white hover:bg-brand-dark' if kind == 'primary' else 'border border-slate-300 hover:bg-slate-100' }}">{{ text }}</button>
+{% endmacro %}
+
+{% macro status_badge(status) %}
+{% set colors = {
+    'Нове': 'bg-sky-100 text-sky-800', 'Новий': 'bg-sky-100 text-sky-800',
+    'В роботі': 'bg-amber-100 text-amber-800', 'Співбесіда': 'bg-amber-100 text-amber-800',
+    'Кандидатів надіслано': 'bg-violet-100 text-violet-800', 'Запропоновано клієнту': 'bg-violet-100 text-violet-800',
+    'Виконано': 'bg-emerald-100 text-emerald-800', 'Працевлаштований': 'bg-emerald-100 text-emerald-800'} %}
+<span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 whitespace-nowrap {{ colors.get(status, 'bg-red-100 text-red-800') }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro admin_nav(active) %}
+<nav class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-sm font-semibold">
+    {% for key, endpoint, title in [('dashboard', 'admin.dashboard', 'Замовлення та відгуки'), ('services', 'admin.services', 'Послуги'),
+                                    ('vacancies', 'admin.vacancies', 'Вакансії'), ('candidates', 'admin.candidates', 'Кандидати')] %}
+    <a href="{{ url_for(endpoint) }}" class="rounded-lg px-3 py-1.5 {{ 'bg-brand text-white' if active == key else 'text-slate-600 hover:bg-slate-200' }}">{{ title }}</a>
+    {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro delete_form(action, question) %}
+<form action="{{ action }}" method="post" class="inline" onsubmit="return confirm('{{ question }}')">
+    <button type="submit" class="text-red-600 hover:underline cursor-pointer">Видалити</button>
+</form>
+{% endmacro %}

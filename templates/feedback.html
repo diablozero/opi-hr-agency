@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Відгуки{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Відгуки</h1>
+<div class="grid md:grid-cols-2 gap-8">
+    <form id="feedbackForm" class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+        <h2 class="text-xl font-semibold">Залишити відгук</h2>
+        <div>
+            <label for="name" class="block text-sm font-semibold mb-1">Ім'я</label>
+            <input id="name" name="name" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        </div>
+        <div>
+            <label for="email" class="block text-sm font-semibold mb-1">Email (не публікується)</label>
+            <input id="email" name="email" type="email" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
+        </div>
+        <div>
+            <label for="message" class="block text-sm font-semibold mb-1">Повідомлення</label>
+            <textarea id="message" name="message" required rows="5" maxlength="2000" class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <p id="formError" class="hidden rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800" role="alert"></p>
+        <p id="formOk" class="hidden rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-800" role="status">Дякуємо за відгук! Він з'явиться після оновлення сторінки.</p>
+        <button type="submit" class="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold cursor-pointer">Надіслати</button>
+    </form>
+    <div class="space-y-3">
+        <h2 class="text-xl font-semibold">Останні відгуки</h2>
+        {% for r in reviews %}
+        <blockquote class="bg-white rounded-xl shadow-sm p-4">
+            <p class="text-slate-700">«{{ r.message }}»</p>
+            <footer class="text-sm text-slate-500 mt-2">{{ r.name }}, {{ r.created_at[:10] }}</footer>
+        </blockquote>
+        {% else %}
+        <p class="text-slate-600">Відгуків ще немає — будьте першим.</p>
+        {% endfor %}
+    </div>
+</div>
+<script>
+    // Відгук надсилається без перезавантаження сторінки
+    const form = document.getElementById('feedbackForm');
+    const errorBox = document.getElementById('formError');
+    const okBox = document.getElementById('formOk');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorBox.classList.add('hidden');
+        okBox.classList.add('hidden');
+        try {
+            const response = await fetch("{{ url_for('feedback.feedback') }}", {method: 'POST', body: new FormData(form)});
+            const data = await response.json();
+            if (response.ok) {
+                okBox.classList.remove('hidden');
+                form.reset();
+            } else {
+                errorBox.textContent = data.error || 'Не вдалося надіслати відгук.';
+                errorBox.classList.remove('hidden');
+            }
+        } catch (error) {
+            errorBox.textContent = 'Немає зв\'язку із сервером. Спробуйте ще раз.';
+            errorBox.classList.remove('hidden');
+        }
+    });
+</script>
+{% endblock %}

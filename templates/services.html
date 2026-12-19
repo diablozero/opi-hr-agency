@@ -1,16 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Послуги{% endblock %}
 {% block content %}
-<h1 class="text-3xl font-bold mb-2">Послуги для компаній</h1>
-<p class="text-slate-600 mb-6">Ціни орієнтовні: точну вартість називаємо після знайомства з вакансією.</p>
+<div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-3xl font-bold mb-2">Послуги для компаній</h1>
+        <p class="text-slate-600">Додайте потрібні послуги до заявки та оформіть замовлення — менеджер зв'яжеться з вами.</p>
+    </div>
+    <a href="{{ url_for('catalog.cart') }}" class="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-semibold">Моя заявка ({{ cart_count }})</a>
+</div>
 <div class="grid sm:grid-cols-2 gap-4">
     {% for s in services %}
     <article class="bg-white rounded-xl shadow-sm p-6 flex flex-col">
         <div class="text-3xl mb-2">{{ s.icon }}</div>
         <h2 class="text-xl font-semibold">{{ s.name }}</h2>
-        <p class="text-slate-600 mt-2 flex-1">{{ s.text }}</p>
-        <p class="mt-4 font-bold text-brand">{{ s.price }}</p>
+        <p class="text-slate-600 mt-2 flex-1">{{ s.description }}</p>
+        <div class="mt-4 flex items-center justify-between gap-2">
+            <span class="font-bold text-brand">від {{ s.price|money }}</span>
+            <form action="{{ url_for('catalog.add_to_cart', service_id=s.id) }}" method="post">
+                <button class="border border-brand text-brand hover:bg-brand-light px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ До заявки</button>
+            </form>
+        </div>
     </article>
+    {% else %}
+    <p class="text-slate-600">Послуги ще не додано.</p>
     {% endfor %}
 </div>
 
