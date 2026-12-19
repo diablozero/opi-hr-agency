@@ -136,7 +136,19 @@ Content-Type: application/json
 
 Окремо 48 сценаріїв (включно з доступом адміністратора через сесію, `/health`, документацією та роботою сайту) перевірено тестовим клієнтом Flask — усі пройдено.
 
-> ⚠️ Для повного звіту імпортуйте `postman/postman_collection.json` у Postman (Import → File), запустіть `python seed_data.py` і `flask --app app run`, виконайте **Run collection** і додайте сюди скріншот результатів: успішний запит і запит з помилкою. Скрипт перевіряє лише коди відповідей, а перевірки вмісту (`pm.test`) виконує сам Postman.
+### Перевірка в Postman
+
+Колекцію `postman/postman_collection.json` імпортовано в Postman і запущено цілком (**Run collection**) на локальному сервері `http://127.0.0.1:5000`: **51 перевірка (`pm.test`) — Passed 51, Failed 0, Errors 0**. Серед них і успішні запити (200, 201, 204), і очікувані помилки (400, 401, 404, 405), для яких перевіряється саме код помилки.
+
+![Запуск колекції в Postman](img/lab05/postman-run.png)
+
+Успішний запит — `GET /api/v1/vacancies/2`, відповідь **200 OK** з даними вакансії:
+
+![Успішний запит у Postman](img/lab05/postman-ok.png)
+
+Запит з помилкою — `GET /api/v1/vacancies?min_salary=…` з некоректним значенням, відповідь **400 Bad Request** з описом помилки у JSON:
+
+![Запит з помилкою в Postman](img/lab05/postman-error.png)
 
 ## Висновки
 
