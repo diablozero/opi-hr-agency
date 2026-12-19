@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Контакти{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Контакти</h1>
+<div class="grid md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-sm p-6 space-y-3">
+        <p><span class="font-semibold">Адреса:</span> м. Луцьк (навчальний проєкт, адреса умовна)</p>
+        <p><span class="font-semibold">Телефон:</span> +380 00 000 00 00</p>
+        <p><span class="font-semibold">Email:</span> info@krok.example</p>
+        <p><span class="font-semibold">Графік:</span> пн–пт 9:00–18:00, сб–нд вихідні</p>
+    </div>
+    <div class="bg-brand-light rounded-xl p-6">
+        <h2 class="font-semibold text-lg mb-2">Для кандидатів</h2>
+        <p>Надішліть резюме на пошту з темою «Резюме: посада». Ми відповімо протягом двох робочих днів.</p>
+    </div>
+</div>
+{% endblock %}
