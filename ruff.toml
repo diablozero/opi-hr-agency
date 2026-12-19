@@ -1,0 +1,14 @@
+# Налаштування лінтера ruff (лабораторна 09). Запуск: ruff check .
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+# E, W - стиль PEP 8; F - помилки (невикористані імпорти, змінні); B - типові пастки Python
+select = ["E", "F", "W", "B"]
+
+[lint.per-file-ignores]
+# Довгі рядки з даними (описи, приклади Swagger, тестові таблиці) читаються краще без переносів
+"seed_data.py" = ["E501"]
+"swagger_config.py" = ["E501"]
+"tools/*" = ["E501", "B905"]
+"tests/*" = ["E501"]
