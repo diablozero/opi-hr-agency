@@ -1,0 +1,17 @@
+# Development-конфігурація: вбудований сервер Flask з автоперезапуском, код монтується з диска.
+# Запуск:  docker compose -f compose.yaml -f compose.dev.yaml up --build web
+# Сайт: http://localhost:5000
+
+services:
+  web:
+    environment:
+      APP_ENV: development
+      BEHIND_PROXY: "0"
+      SEED_DEMO: "1"
+      FLASK_DEBUG: "1"
+    command: ["flask", "--app", "app", "run", "--host", "0.0.0.0", "--port", "5000", "--debug"]
+    ports:
+      - "127.0.0.1:5000:5000"          # сервер розробки доступний лише з цього комп'ютера
+    volumes:
+      - .:/app                         # зміни в коді видно одразу, без перезбирання образу
+      - db-data:/app/data
