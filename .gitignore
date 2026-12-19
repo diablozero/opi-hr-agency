@@ -19,3 +19,8 @@ Thumbs.db
 # База даних (створюється seed_data.py)
 db.sqlite
 *.sqlite-journal
+
+# Docker
+.env
+backups/
+docker/local-ca.pem

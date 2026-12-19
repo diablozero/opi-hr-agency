@@ -1,0 +1,5 @@
+# Скрипти й конфігурація для Linux-контейнерів завжди з LF, інакше shell не виконає скрипт
+*.sh          text eol=lf
+Dockerfile    text eol=lf
+*.yaml        text eol=lf
+*.conf        text eol=lf
