@@ -130,7 +130,9 @@ $ pytest -q
 145 passed in 33.60s
 ```
 
-> ⚠️ Додайте сюди скріншот виконання `pytest -v` у своєму терміналі або VS Code (вимога звіту).
+Запуск `pytest -v --cov` у GitHub Actions (Ubuntu, Python 3.13) для Pull Request #5 — усі 145 тестів пройдено ([журнал запуску](https://github.com/diablozero/opi-hr-agency/actions/runs/50489360635)):
+
+![pytest -v у GitHub Actions](lab-reports/img/lab07/github-actions-pytest.jpg)
 
 ## Покриття коду
 
