@@ -25,6 +25,11 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 app.config["API_KEY"] = os.environ.get("API_KEY", "dev-api-key")
 app.config["JSON_AS_ASCII"] = False
 
+# За Nginx застосунок бачить реальну адресу й протокол клієнта із заголовків X-Forwarded-*
+if os.environ.get("BEHIND_PROXY") == "1":
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 app.teardown_appcontext(models.close_db)
 
 for blueprint in (pages_bp, catalog_bp, vacancies_bp, feedback_bp, auth_bp, admin_bp, api_v1_bp, api_v2_bp):
