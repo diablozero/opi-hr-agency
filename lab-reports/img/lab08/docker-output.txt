@@ -1,0 +1,16 @@
+$ docker compose ps
+SERVICE   IMAGE                  STATUS                    PORTS
+backup    opi-hr-agency:latest   Up 22 seconds             5000/tcp
+nginx     nginx:1.27-alpine      Up 22 seconds             127.0.0.1:8080->80/tcp
+web       opi-hr-agency:latest   Up 28 seconds (healthy)   5000/tcp
+
+$ docker images opi-hr-agency
+REPOSITORY      TAG       SIZE
+opi-hr-agency   latest    234MB
+
+$ docker compose logs backup
+[2026-12-19 13:01:00] резервна копія: /app/backups/db-20261219-130100.sqlite
+
+$ docker volume ls
+opi-hr-agency_db-backups
+opi-hr-agency_db-data
