@@ -199,6 +199,21 @@ def create_user(email: str, name: str, password: str, role: str = "client") -> i
     return cur.lastrowid
 
 
+def save_admin(email: str, name: str, password: str) -> bool:
+    """Створює адміністратора або, якщо email уже є, робить його адміністратором і змінює пароль.
+
+    Повертає True, якщо користувача створено, і False, якщо оновлено наявного.
+    """
+    db = get_db()
+    with db:
+        cur = db.execute("UPDATE users SET name = ?, password_hash = ?, role = 'admin' WHERE email = ?",
+                         (name, generate_password_hash(password), email.lower()))
+    if cur.rowcount:
+        return False
+    create_user(email, name, password, "admin")
+    return True
+
+
 def get_user(user_id: int):
     return get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
 

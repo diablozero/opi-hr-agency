@@ -138,3 +138,33 @@ def test_error_pages_have_no_technical_details(app, client, monkeypatch):
     monkeypatch.setitem(app.config, "PROPAGATE_EXCEPTIONS", False)
     r = client.get("/services")
     assert r.status_code == 500 and "секретна деталь" not in text(r) and "Щось пішло не так" in text(r)
+
+
+# ------------------------------------------------- власний адміністратор (flask create-admin)
+
+def test_create_admin_command_creates_and_updates(app, client):
+    runner = app.test_cli_runner()
+    r = runner.invoke(args=["create-admin", "--email", "Me@Example.com", "--name", "Павло", "--password", "my-own-pass-1"])
+    assert r.exit_code == 0 and "створено" in r.output
+    assert client.post("/login", data={"email": "me@example.com", "password": "my-own-pass-1"}).status_code == 302
+    client.post("/logout")
+    r = runner.invoke(args=["create-admin", "--email", "me@example.com", "--name", "Павло", "--password", "new-pass-2222"])
+    assert r.exit_code == 0 and "оновлено" in r.output
+    assert client.post("/login", data={"email": "me@example.com", "password": "my-own-pass-1"}).status_code == 200
+    assert client.post("/login", data={"email": "me@example.com", "password": "new-pass-2222"}).status_code == 302
+
+
+def test_create_admin_promotes_client(app, sample_data):
+    import models
+    with app.app_context():
+        models.create_user("c@example.com", "Клієнт", "client-pass-1")
+    r = app.test_cli_runner().invoke(args=["create-admin", "--email", "c@example.com", "--name", "К", "--password", "admin-pass-1"])
+    assert r.exit_code == 0
+    with app.app_context():
+        assert models.check_login("c@example.com", "admin-pass-1")["role"] == "admin"
+
+
+@pytest.mark.parametrize("email, password", [("not-an-email", "long-password"), ("a@example.com", "short")])
+def test_create_admin_rejects_bad_input(app, email, password):
+    r = app.test_cli_runner().invoke(args=["create-admin", "--email", email, "--name", "А", "--password", password])
+    assert r.exit_code != 0

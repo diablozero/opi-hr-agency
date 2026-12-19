@@ -125,6 +125,7 @@ flask --app app run --debug
 | адміністратор | `admin@krok.example` | `admin-krok-2026` (на сервері задається змінною `ADMIN_PASSWORD`) |
 | клієнт | `client@krok.example` | `client-krok-2026` |
 
+**Власний адміністратор:** `flask --app app create-admin` — запитає email і пароль, пароль не показується ([DEPLOY.md](DEPLOY.md#власний-адміністратор)).
 **Docker:** `cp .env.example .env`, змініть ключі, `docker compose up -d --build` → http://localhost:8080 ([DOCKER.md](DOCKER.md)).
 **Розгортання:** [DEPLOY.md](DEPLOY.md). **Розробка й тести:** `pip install -r requirements-dev.txt`, `ruff check .`, `pytest --cov`.
 

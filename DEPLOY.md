@@ -71,6 +71,17 @@ DATABASE=~/opi-hr-agency/data/db.sqlite python seed_data.py
 - `/apidocs/` — документація API;
 - журнали помилок: вкладка **Web → Log files → error log**.
 
+## Власний адміністратор
+
+Пароль `ADMIN_PASSWORD` з `.env` випадковий. Щоб мати свій постійний вхід, створіть власного адміністратора в консолі **Bash**:
+
+```bash
+cd ~/opi-hr-agency && source .venv/bin/activate
+DATABASE=~/opi-hr-agency/data/db.sqlite flask --app app create-admin
+```
+
+Команда запитає email, ім'я і пароль (двічі; символи не показуються). У базі зберігається лише хеш пароля. Обліковий запис не змінюється під час оновлення коду, перезапуску сайту чи нових розгортань. Щоб змінити пароль, запустіть команду ще раз із тим самим email.
+
 ## Оновлення
 
 ```bash

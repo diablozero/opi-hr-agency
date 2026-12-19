@@ -11,12 +11,15 @@
 import os
 from datetime import datetime
 
+import click
+
 from flasgger import Swagger
 from flask import Flask, g, jsonify, render_template, request, session, url_for
 
 import models
 import security
 import swagger_config
+from validators import validate_registration
 from routes import admin_bp, api_v1_bp, api_v2_bp, auth_bp, catalog_bp, feedback_bp, pages_bp, vacancies_bp
 
 app = Flask(__name__)
@@ -135,6 +138,23 @@ def server_error(error):
     # Користувачу - зрозуміле повідомлення без технічних деталей; подробиці потрапляють у журнал сервера
     return render_template("error.html", code=500, title="Щось пішло не так",
                            message="Ми вже знаємо про проблему. Спробуйте пізніше або поверніться на головну."), 500
+
+
+@app.cli.command("create-admin")
+@click.option("--email", prompt="Email адміністратора")
+@click.option("--name", prompt="Ім'я", default="Адміністратор")
+@click.password_option("--password", prompt="Пароль (не показується)", confirmation_prompt="Повторіть пароль")
+def create_admin(email, name, password):
+    """Створює власного адміністратора або змінює пароль наявного: flask --app app create-admin
+
+    Пароль вводиться з клавіатури й не показується; у базі зберігається лише його хеш.
+    Обліковий запис живе в базі, тож не змінюється під час оновлення коду чи перезапуску сайту.
+    """
+    data, errors = validate_registration({"name": name, "email": email, "password": password, "password2": password})
+    if errors:
+        raise click.ClickException(" ".join(errors))
+    created = models.save_admin(data["email"], data["name"], data["password"])
+    click.echo(f"Адміністратора {data['email']} {'створено' if created else 'оновлено'}.")
 
 
 @app.route("/api/")
