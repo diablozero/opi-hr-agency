@@ -15,7 +15,7 @@ python seed_data.py             # створює db.sqlite з тестовими
 flask --app app run --debug
 ```
 
-Застосунок буде доступний за адресою http://127.0.0.1:5000.
+Застосунок буде доступний за адресою http://127.0.0.1:5000, документація API — http://127.0.0.1:5000/apidocs/.
 
 Тестові облікові записи (створює `seed_data.py`, лише для розробки):
 
@@ -24,9 +24,16 @@ flask --app app run --debug
 | адміністратор | `admin@krok.example` | `admin-krok-2026` (можна змінити змінною `ADMIN_PASSWORD`) |
 | клієнт | `client@krok.example` | `client-krok-2026` |
 
+## REST API
+
+- версії: `/api/v1` (CRUD) і `/api/v2` (читання з пагінацією), документація — `/apidocs/`;
+- змінювання даних — із заголовком `X-API-Key` (змінна середовища `API_KEY`, для розробки `dev-api-key`);
+- колекція Postman — `postman/postman_collection.json`; повний опис — у [звіті лабораторної 05](lab-reports/lab05-report-danyliuk.md).
+
 ## Лабораторні роботи
 
 | № | Тема | Стан проєкту | Звіт |
 |---|---|---|---|
 | 03 | Базовий вебпроєкт | [`lab-03`](../../tree/lab-03) | [lab03-report-danyliuk.md](lab-reports/lab03-report-danyliuk.md) |
 | 04 | База даних SQLite | [`lab-04`](../../tree/lab-04) | [lab04-report-danyliuk.md](lab-reports/lab04-report-danyliuk.md) |
+| 05 | REST API з документацією | [`lab-05`](../../tree/lab-05) | [lab05-report-danyliuk.md](lab-reports/lab05-report-danyliuk.md) |
