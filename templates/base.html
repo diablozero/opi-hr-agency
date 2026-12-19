@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Кадрове агентство «Крок»{% endblock %} · «Крок»</title>
+    <!-- Tailwind CSS 4 через CDN (для навчання та прототипів) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-brand: #0f766e;
+            --color-brand-dark: #115e59;
+            --color-brand-light: #ccfbf1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <nav class="bg-brand text-white shadow">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="{{ url_for('home') }}" class="flex items-center gap-2 text-xl font-bold">
+                <span class="bg-white text-brand rounded-lg w-9 h-9 grid place-items-center">К</span>
+                Крок
+            </a>
+
+            <!-- Меню для широких екранів -->
+            <div class="hidden md:flex gap-1">
+                {% for endpoint, title in menu %}
+                <a href="{{ url_for(endpoint) }}"
+                   class="px-3 py-2 rounded-lg transition-colors {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
+                {% endfor %}
+            </div>
+
+            <!-- Кнопка меню для телефонів -->
+            <button id="menu-button" type="button" aria-label="Відкрити меню" aria-expanded="false"
+                    class="md:hidden p-2 rounded-lg hover:bg-brand-dark">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path id="menu-icon" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Меню для телефонів (приховане, доки не натиснуто кнопку) -->
+        <div id="mobile-menu" class="hidden md:hidden px-4 pb-3">
+            {% for endpoint, title in menu %}
+            <a href="{{ url_for(endpoint) }}"
+               class="block px-3 py-2 rounded-lg {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-slate-800 text-slate-300 text-sm">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 justify-between">
+            <span>© 2026 Кадрове агентство «Крок». Навчальний проєкт.</span>
+            <span>Луцьк · пн–пт 9:00–18:00</span>
+        </div>
+    </footer>
+
+    <script>
+        // Відкриття і закриття меню на телефоні
+        const button = document.getElementById('menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        button.addEventListener('click', () => {
+            const open = mobileMenu.classList.toggle('hidden') === false;
+            button.setAttribute('aria-expanded', open);
+            button.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+            icon.setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16');
+        });
+    </script>
+</body>
+</html>
