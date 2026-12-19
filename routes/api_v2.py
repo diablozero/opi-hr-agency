@@ -9,7 +9,7 @@
 from flask import Blueprint, jsonify, request, url_for
 
 import models
-from validators import parse_number
+from validators import MAX_SALARY, parse_number
 
 from .api_common import error, get_page_args
 
@@ -23,9 +23,11 @@ def vacancy_v2(v) -> dict:
         "company": v["company"],
         "city": v["city"],
         "employment": v["employment"],
+        "description": v["description"],
         "salary": {"min": v["salary_min"], "max": v["salary_max"], "currency": "UAH"},
         "links": {
             "self": url_for("api_v2.get_vacancy", vacancy_id=v["id"]),
+            "page": url_for("vacancies.vacancy_page", vacancy_id=v["id"]),
             "apply": url_for("vacancies.apply", vacancy_id=v["id"]),
         },
     }
@@ -60,6 +62,7 @@ def list_vacancies():
       - {name: q, in: query, type: string}
       - {name: city, in: query, type: string}
       - {name: min_salary, in: query, type: integer}
+      - {name: sort, in: query, type: string, enum: [salary_desc, salary_asc, newest, title], default: salary_desc}
       - {name: page, in: query, type: integer, default: 1}
       - {name: per_page, in: query, type: integer, default: 10, description: від 1 до 50}
     responses:
@@ -72,7 +75,11 @@ def list_vacancies():
     min_salary = parse_number(request.args.get("min_salary", 0), integer=True)
     if message or min_salary is None or min_salary < 0:
         return error(message or "min_salary має бути цілим невід'ємним числом", 400)
-    rows = models.search_vacancies(request.args.get("q", "").strip(), request.args.get("city", "").strip(), min_salary)
+    sort = request.args.get("sort", "salary_desc")
+    if sort not in models.VACANCY_SORTS:
+        return error(f"sort - одне з: {', '.join(models.VACANCY_SORTS)}", 400)
+    rows = models.search_vacancies(request.args.get("q", "").strip(), request.args.get("city", "").strip(),
+                                   min(min_salary, MAX_SALARY), sort=sort)
     return jsonify(paginate([vacancy_v2(v) for v in rows], page, per_page)), 200
 
 
