@@ -26,6 +26,15 @@ flask --app app run --debug
 | адміністратор | `admin@krok.example` | `admin-krok-2026` (можна змінити змінною `ADMIN_PASSWORD`) |
 | клієнт | `client@krok.example` | `client-krok-2026` |
 
+## Docker
+
+```bash
+cp .env.example .env    # змініть SECRET_KEY, API_KEY, ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+Сайт: http://localhost:8080. Докладно — у [DOCKER.md](DOCKER.md).
+
 ## Тести
 
 ```bash
@@ -49,3 +58,4 @@ pytest --cov --cov-report=term-missing
 | 05 | REST API з документацією | [`lab-05`](../../tree/lab-05) | [lab05-report-danyliuk.md](lab-reports/lab05-report-danyliuk.md) |
 | 06 | Клієнтська частина для API | [`lab-06`](../../tree/lab-06) | [lab06-report-danyliuk.md](lab-reports/lab06-report-danyliuk.md) |
 | 07 | Unit та integration тести | [`lab-07`](../../tree/lab-07) | [TESTING.md](TESTING.md) |
+| 08 | Контейнеризація з Docker | [`lab-08`](../../tree/lab-08) | [lab08-report-danyliuk.md](lab-reports/lab08-report-danyliuk.md), [DOCKER.md](DOCKER.md) |

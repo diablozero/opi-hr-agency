@@ -1,0 +1,70 @@
+# Production-конфігурація: gunicorn + Nginx + щоденні резервні копії бази.
+# Запуск:  cp .env.example .env  (і змінити SECRET_KEY, API_KEY, ADMIN_PASSWORD)
+#          docker compose up -d --build
+# Сайт: http://localhost:8080
+
+x-logging: &default-logging            # спільні налаштування логів: не більше 3 файлів по 10 МБ
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build:
+      context: .
+      secrets: [extra_ca]              # лише для збирання: див. «Усунення несправностей» у DOCKER.md
+    image: opi-hr-agency:latest
+    env_file: .env
+    environment:
+      APP_ENV: production
+      BEHIND_PROXY: "1"
+    volumes:
+      - db-data:/app/data              # база SQLite зберігається між перезапусками й оновленнями
+      - db-backups:/app/backups        # ручні копії (docker compose exec web python tools/backup_db.py)
+    expose:
+      - "5000"                         # доступний лише всередині мережі compose (ззовні - через Nginx)
+    restart: unless-stopped
+    logging: *default-logging
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:80"   # за замовчуванням лише з цього комп'ютера
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./static:/app/static:ro
+    depends_on:
+      web:
+        condition: service_healthy     # Nginx стартує, коли застосунок пройшов health check
+    restart: unless-stopped
+    logging: *default-logging
+
+  backup:
+    image: opi-hr-agency:latest        # той самий образ, інша команда
+    entrypoint: []
+    command: ["python", "tools/backup_db.py", "--every", "${BACKUP_INTERVAL:-86400}"]
+    healthcheck:
+      disable: true                    # перевірка /health з образу стосується лише веб-сервера
+    environment:
+      DATABASE: /app/data/db.sqlite
+      BACKUP_DIR: /app/backups
+      BACKUP_KEEP: "${BACKUP_KEEP:-7}"
+    volumes:
+      - db-data:/app/data
+      - db-backups:/app/backups
+    depends_on:
+      web:
+        condition: service_healthy     # база вже створена застосунком
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  db-data:
+  db-backups:
+
+secrets:
+  extra_ca:
+    # За замовчуванням порожній файл. Якщо HTTPS перехоплює антивірус, вкажіть у .env
+    # EXTRA_CA_FILE=docker/local-ca.pem (кореневий сертифікат антивірусу, експортований з Windows).
+    file: ${EXTRA_CA_FILE:-docker/no-extra-ca.pem}

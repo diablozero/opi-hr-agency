@@ -1,0 +1,23 @@
+# Те, що не потрібно в образі: менший розмір і швидша збірка
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+tests
+lab-reports
+postman
+*.md
+db.sqlite
+*.sqlite
+backups
+.env
+.idea
+.vscode
+compose*.yaml
+Dockerfile
+.dockerignore

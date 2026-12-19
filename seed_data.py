@@ -62,7 +62,9 @@ def seed() -> None:
     models.add_feedback("Ольга, HR-директор", "olga@example.com", "Закрили вакансію бухгалтера за 10 днів, кандидатка вже пройшла випробувальний строк.")
     models.add_feedback("Максим", "max@example.com", "Допомогли знайти роботу тестувальником без досвіду в ІТ. Дякую за підтримку!")
     print("Тестові дані додано.")
-    print(f"Адміністратор: {ADMIN_EMAIL} / {ADMIN_PASSWORD}")
+    # Пароль, заданий через ADMIN_PASSWORD, не виводимо: журнали контейнера бачать усі, хто має доступ до Docker
+    shown = "(з ADMIN_PASSWORD)" if "ADMIN_PASSWORD" in os.environ else ADMIN_PASSWORD
+    print(f"Адміністратор: {ADMIN_EMAIL} / {shown}")
     print(f"Клієнт:        {CLIENT_EMAIL} / {CLIENT_PASSWORD}")
 
 
