@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Головна{% endblock %}
+{% block content %}
+<section class="grid md:grid-cols-2 gap-8 items-center">
+    <div>
+        <p class="text-brand font-semibold mb-2">Кадрове агентство у Луцьку</p>
+        <h1 class="text-3xl sm:text-4xl font-bold leading-tight mb-4">Знаходимо людей, з якими бізнес росте</h1>
+        <p class="text-lg text-slate-600 mb-6">
+            Підбираємо персонал для компаній Волині: від робітничих спеціальностей до керівників.
+            Кандидатам допомагаємо знайти роботу безкоштовно.
+        </p>
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ url_for('services') }}" class="bg-brand hover:bg-brand-dark text-white px-5 py-3 rounded-lg font-semibold">Наші послуги</a>
+            <a href="{{ url_for('vacancies') }}" class="border border-brand text-brand hover:bg-brand-light px-5 py-3 rounded-lg font-semibold">Шукаю роботу</a>
+        </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+        {% for number, label in [("350+", "закритих вакансій"), ("120", "компаній-клієнтів"), ("14 днів", "середній термін підбору"), ("90%", "кандидатів проходять випробувальний строк")] %}
+        <div class="bg-white rounded-xl shadow-sm p-5">
+            <div class="text-2xl font-bold text-brand">{{ number }}</div>
+            <div class="text-sm text-slate-600">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mt-12">
+    <h2 class="text-2xl font-bold mb-4">Популярні послуги</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for s in services %}
+        <div class="bg-white rounded-xl shadow-sm p-5">
+            <div class="text-3xl mb-2">{{ s.icon }}</div>
+            <h3 class="font-semibold text-lg">{{ s.name }}</h3>
+            <p class="text-slate-600 text-sm mt-1">{{ s.text }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
