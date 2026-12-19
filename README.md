@@ -15,7 +15,7 @@ python seed_data.py             # створює db.sqlite з тестовими
 flask --app app run --debug
 ```
 
-Застосунок буде доступний за адресою http://127.0.0.1:5000, документація API — http://127.0.0.1:5000/apidocs/.
+Застосунок буде доступний за адресою http://127.0.0.1:5000, документація API — http://127.0.0.1:5000/apidocs/, демонстрація API — http://127.0.0.1:5000/api-demo.
 
 Тестові облікові записи (створює `seed_data.py`, лише для розробки):
 
@@ -37,3 +37,4 @@ flask --app app run --debug
 | 03 | Базовий вебпроєкт | [`lab-03`](../../tree/lab-03) | [lab03-report-danyliuk.md](lab-reports/lab03-report-danyliuk.md) |
 | 04 | База даних SQLite | [`lab-04`](../../tree/lab-04) | [lab04-report-danyliuk.md](lab-reports/lab04-report-danyliuk.md) |
 | 05 | REST API з документацією | [`lab-05`](../../tree/lab-05) | [lab05-report-danyliuk.md](lab-reports/lab05-report-danyliuk.md) |
+| 06 | Клієнтська частина для API | [`lab-06`](../../tree/lab-06) | [lab06-report-danyliuk.md](lab-reports/lab06-report-danyliuk.md) |
