@@ -1,5 +1,7 @@
 """Маршрути застосунку, згруповані за розділами (Flask Blueprint)."""
 from .admin import admin_bp
+from .api_v1 import api_v1_bp
+from .api_v2 import api_v2_bp
 from .auth import auth_bp
 from .catalog import catalog_bp
 from .feedback import feedback_bp
