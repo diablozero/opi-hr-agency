@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Кадрове агентство «Крок», Луцьк: підбір персоналу для компаній і вакансії для кандидатів.">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f766e'/><text x='16' y='23' font-size='19' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>К</text></svg>">
     <title>{% block title %}Кадрове агентство «Крок»{% endblock %} · «Крок»</title>
     <!-- Tailwind CSS 4 через CDN (для навчання та прототипів) -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -12,19 +15,28 @@
             --color-brand-dark: #115e59;
             --color-brand-light: #ccfbf1;
         }
+        /* Помітна рамка фокусу для навігації з клавіатури */
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid var(--color-amber-400); outline-offset: 2px;
+        }
+        [role="alert"] { animation: appear .25s ease-out; }
+        @keyframes appear { from { opacity: 0; transform: translateY(-4px); } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
+    <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
 </head>
 {% macro user_links(cls) %}
     <a href="{{ url_for('catalog.cart') }}" class="{{ cls }}">Заявка{% if cart_count %} <span class="ml-1 rounded-full bg-amber-300 px-2 text-xs font-bold text-slate-900">{{ cart_count }}</span>{% endif %}</a>
     {% if current_user %}
         {% if current_user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}" class="{{ cls }}">Адмін-панель</a>
         {% else %}<a href="{{ url_for('auth.my_orders') }}" class="{{ cls }}">Кабінет</a>{% endif %}
-        <form action="{{ url_for('auth.logout') }}" method="post" class="inline"><button class="{{ cls }} cursor-pointer w-full text-left">Вийти</button></form>
+        <form action="{{ url_for('auth.logout') }}" method="post" class="inline">{{ csrf_field() }}<button class="{{ cls }} cursor-pointer w-full text-left">Вийти</button></form>
     {% else %}
         <a href="{{ url_for('auth.login') }}" class="{{ cls }}">Увійти</a>
     {% endif %}
 {% endmacro %}
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-brand">Перейти до змісту</a>
     <nav class="bg-brand text-white shadow">
         <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
             <a href="{{ url_for('pages.home') }}" class="flex items-center gap-2 text-xl font-bold">
@@ -36,7 +48,7 @@
             <div class="hidden lg:flex gap-1 items-center">
                 {% for endpoint, title in menu %}
                 <a href="{{ url_for(endpoint) }}"
-                   class="px-3 py-2 rounded-lg transition-colors {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
+                   class="px-3 py-2 rounded-lg transition-colors {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint or (endpoint == 'vacancies.vacancies' and request.endpoint in ('vacancies.vacancy_page', 'vacancies.apply')) else 'hover:bg-brand-dark' }}">{{ title }}</a>
                 {% endfor %}
                 <span class="w-px h-6 bg-white/30 mx-2"></span>
                 {{ user_links('px-3 py-2 rounded-lg hover:bg-brand-dark') }}
@@ -55,16 +67,19 @@
         <div id="mobile-menu" class="hidden lg:hidden px-4 pb-3">
             {% for endpoint, title in menu %}
             <a href="{{ url_for(endpoint) }}"
-               class="block px-3 py-2 rounded-lg {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint else 'hover:bg-brand-dark' }}">{{ title }}</a>
+               class="block px-3 py-2 rounded-lg {{ 'bg-brand-dark font-semibold' if request.endpoint == endpoint or (endpoint == 'vacancies.vacancies' and request.endpoint in ('vacancies.vacancy_page', 'vacancies.apply')) else 'hover:bg-brand-dark' }}">{{ title }}</a>
             {% endfor %}
             <div class="border-t border-white/30 mt-2 pt-2">{{ user_links('block px-3 py-2 rounded-lg hover:bg-brand-dark') }}</div>
         </div>
     </nav>
 
-    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
+    <main id="main" class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-            <div class="mb-4 rounded-lg border px-4 py-3 {{ 'border-red-300 bg-red-50 text-red-800' if category == 'error' else 'border-emerald-300 bg-emerald-50 text-emerald-800' }}" role="alert">{{ message }}</div>
+            <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border px-4 py-3 {{ 'border-red-300 bg-red-50 text-red-800' if category == 'error' else 'border-emerald-300 bg-emerald-50 text-emerald-800' }}" role="alert">
+                <span>{{ '⚠️' if category == 'error' else '✅' }} {{ message }}</span>
+                <button type="button" data-dismiss class="shrink-0 cursor-pointer opacity-60 hover:opacity-100" aria-label="Закрити повідомлення">✕</button>
+            </div>
             {% endfor %}
         {% endwith %}
         {% block content %}{% endblock %}
@@ -77,17 +92,5 @@
         </div>
     </footer>
 
-    <script>
-        // Відкриття і закриття меню на телефоні
-        const button = document.getElementById('menu-button');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const icon = document.getElementById('menu-icon');
-        button.addEventListener('click', () => {
-            const open = mobileMenu.classList.toggle('hidden') === false;
-            button.setAttribute('aria-expanded', open);
-            button.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
-            icon.setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16');
-        });
-    </script>
 </body>
 </html>

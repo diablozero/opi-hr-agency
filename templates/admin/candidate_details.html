@@ -15,7 +15,7 @@
         <p><b>Резюме надійшло:</b> {{ candidate.created_at[:16] }}</p>
         <p><b>Статус:</b> {{ status_badge(candidate.status) }}</p>
     </section>
-    <form method="post" class="bg-white rounded-xl shadow-sm p-5 space-y-3">
+    <form method="post" class="bg-white rounded-xl shadow-sm p-5 space-y-3">{{ csrf_field() }}
         <h2 class="font-semibold">Робота з кандидатом</h2>
         <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2" aria-label="Статус кандидата">
             {% for s in statuses %}<option {{ 'selected' if s == candidate.status }}>{{ s }}</option>{% endfor %}
@@ -24,6 +24,21 @@
         {{ button('Зберегти') }}
     </form>
 </div>
+<section class="mt-6 bg-white rounded-xl shadow-sm p-5">
+    <h2 class="font-semibold mb-3">Історія етапів</h2>
+    <ol class="relative border-l-2 border-brand-light ml-2 space-y-4">
+        {% for h in history %}
+        <li class="ml-4">
+            <span class="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-brand" aria-hidden="true"></span>
+            <p class="text-sm text-slate-500">{{ h.changed_at[:16] }}</p>
+            <p>{% if h.old_status %}{{ status_badge(h.old_status) }} → {% endif %}{{ status_badge(h.new_status) }}</p>
+            {% if h.note %}<p class="text-sm text-slate-600 mt-1">{{ h.note }}</p>{% endif %}
+        </li>
+        {% else %}
+        <li class="ml-4 text-slate-500">Змін ще не було.</li>
+        {% endfor %}
+    </ol>
+</section>
 <div class="mt-6 flex gap-6">
     <a href="{{ url_for('admin.candidates') }}" class="text-brand hover:underline">← До списку кандидатів</a>
     {{ delete_form(url_for('admin.delete_candidate', candidate_id=candidate.id), 'Видалити кандидата?') }}

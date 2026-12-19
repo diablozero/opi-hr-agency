@@ -34,7 +34,8 @@ TEMPLATE = {
             "salary_max": {"type": "integer", "example": 30000},
             "employment": {"type": "string", "enum": ["повна зайнятість", "часткова зайнятість",
                                                       "віддалена робота", "змінний графік"]},
-            "is_active": {"type": "boolean", "example": True}}},
+            "is_active": {"type": "boolean", "example": True},
+            "description": {"type": "string", "example": "Ведення первинної документації, звітність, 1С."}}},
         "Vacancy": {"allOf": [{"$ref": "#/definitions/VacancyInput"},
                               {"type": "object", "properties": {"id": {"type": "integer", "example": 2}}}]},
         "CandidateInput": {"type": "object", "required": ["full_name", "email", "phone", "position", "experience", "expected_salary"],
@@ -68,10 +69,11 @@ TEMPLATE = {
             "created_at": {"type": "string"}}},
         "VacancyV2": {"type": "object", "properties": {
             "id": {"type": "integer"}, "title": {"type": "string"}, "company": {"type": "string"},
-            "city": {"type": "string"}, "employment": {"type": "string"},
+            "city": {"type": "string"}, "employment": {"type": "string"}, "description": {"type": "string"},
             "salary": {"type": "object", "properties": {"min": {"type": "integer"}, "max": {"type": "integer"},
                                                          "currency": {"type": "string", "example": "UAH"}}},
-            "links": {"type": "object", "properties": {"self": {"type": "string"}, "apply": {"type": "string"}}}}},
+            "links": {"type": "object", "properties": {"self": {"type": "string"}, "page": {"type": "string"},
+                                                       "apply": {"type": "string"}}}}},
         "VacancyPageV2": {"type": "object", "properties": {
             "data": {"type": "array", "items": {"$ref": "#/definitions/VacancyV2"}},
             "meta": {"type": "object", "properties": {"page": {"type": "integer"}, "per_page": {"type": "integer"},

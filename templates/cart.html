@@ -15,7 +15,7 @@
                 <td class="p-3">{{ line.service.icon }} {{ line.service.name }}</td>
                 <td class="p-3 whitespace-nowrap">{{ line.service.price|money }}</td>
                 <td class="p-3">
-                    <form action="{{ url_for('catalog.update_cart', service_id=line.service.id) }}" method="post" class="flex items-center gap-2">
+                    <form action="{{ url_for('catalog.update_cart', service_id=line.service.id) }}" method="post" class="flex items-center gap-2">{{ csrf_field() }}
                         <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ max_quantity }}"
                                class="w-20 rounded-lg border border-slate-300 p-1" aria-label="Кількість: {{ line.service.name }}">
                         <button class="text-sm text-brand hover:underline cursor-pointer">Оновити</button>
@@ -34,7 +34,7 @@
 {% if not current_user %}
 <p class="text-sm text-slate-600 mb-4"><a href="{{ url_for('auth.login', next=request.path) }}" class="text-brand underline">Увійдіть</a>, щоб замовлення зберігалося в історії вашого кабінету.</p>
 {% endif %}
-<form action="{{ url_for('catalog.checkout') }}" method="post" class="max-w-lg space-y-4">
+<form action="{{ url_for('catalog.checkout') }}" method="post" class="max-w-lg space-y-4">{{ csrf_field() }}
     {{ field('company', 'Назва компанії', current_user.name if current_user else '') }}
     {{ field('email', 'Email', current_user.email if current_user else '', 'email') }}
     {{ field('phone', 'Телефон', '', 'tel', attrs='placeholder="+380 50 123 45 67"') }}

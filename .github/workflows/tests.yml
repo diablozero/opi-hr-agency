@@ -17,5 +17,7 @@ jobs:
           cache: pip
       - name: Встановити залежності
         run: pip install -r requirements-dev.txt
+      - name: Перевірити стиль коду (ruff)
+        run: ruff check .
       - name: Запустити тести з вимірюванням покриття
         run: pytest -v --cov --cov-report=term-missing

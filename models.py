@@ -80,7 +80,8 @@ CREATE TABLE IF NOT EXISTS vacancies (
     salary_min INTEGER NOT NULL CHECK (salary_min >= 0),
     salary_max INTEGER NOT NULL CHECK (salary_max >= salary_min),
     employment TEXT NOT NULL,
-    is_active  INTEGER NOT NULL DEFAULT 1
+    is_active  INTEGER NOT NULL DEFAULT 1,
+    description TEXT NOT NULL DEFAULT ''
 );
 
 -- Додаткова таблиця предметної області: кандидати (резюме).
@@ -99,7 +100,37 @@ CREATE TABLE IF NOT EXISTS candidates (
     created_at      TEXT NOT NULL,
     FOREIGN KEY (vacancy_id) REFERENCES vacancies (id) ON DELETE SET NULL
 );
+
+-- Лабораторна 09: історія змін статусу кандидата (хто й коли перевів на наступний етап)
+CREATE TABLE IF NOT EXISTS candidate_history (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    candidate_id INTEGER NOT NULL,
+    old_status   TEXT,
+    new_status   TEXT NOT NULL,
+    note         TEXT NOT NULL DEFAULT '',
+    changed_at   TEXT NOT NULL,
+    FOREIGN KEY (candidate_id) REFERENCES candidates (id) ON DELETE CASCADE
+);
+
+-- Індекси для полів, за якими найчастіше фільтруємо і з'єднуємо таблиці
+CREATE INDEX IF NOT EXISTS idx_vacancies_active_city ON vacancies (is_active, city);
+CREATE INDEX IF NOT EXISTS idx_candidates_status ON candidates (status);
+CREATE INDEX IF NOT EXISTS idx_candidates_vacancy ON candidates (vacancy_id);
+CREATE INDEX IF NOT EXISTS idx_orders_user ON orders (user_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
+CREATE INDEX IF NOT EXISTS idx_history_candidate ON candidate_history (candidate_id);
 """
+
+# Найбільше ціле, яке SQLite може зберегти (більші id одразу означають «не знайдено»)
+MAX_ID = 2 ** 63 - 1
+
+# Варіанти сортування списку вакансій: ключ у рядку адреси -> підпис і SQL
+VACANCY_SORTS = {
+    "salary_desc": ("Спершу з вищою зарплатою", "salary_max DESC, id DESC"),
+    "salary_asc": ("Спершу з нижчою зарплатою", "salary_min ASC, id DESC"),
+    "newest": ("Спершу нові", "id DESC"),
+    "title": ("За назвою (А–Я)", "lower_text(title) ASC"),
+}
 
 
 def now() -> str:
@@ -130,8 +161,24 @@ def close_db(exception=None) -> None:
 
 
 def init_db() -> None:
-    """Створює таблиці, якщо їх ще немає. Безпечно викликати повторно."""
-    get_db().executescript(SCHEMA)
+    """Створює таблиці, якщо їх ще немає, і оновлює стару схему. Безпечно викликати повторно."""
+    db = get_db()
+    migrate(db)
+    db.executescript(SCHEMA)
+
+
+def migrate(db: sqlite3.Connection) -> None:
+    """Міграція бази, створеної попередніми версіями: додає нові стовпці, не чіпаючи дані."""
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(vacancies)")}
+    if columns and "description" not in columns:
+        with db:
+            db.execute("ALTER TABLE vacancies ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+
+
+def like_pattern(text: str) -> str:
+    """Шаблон для LIKE: «%» і «_» з пошукового рядка шукаються буквально, а не як «будь-що»."""
+    escaped = text.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 # -------------------------------------------------------------- користувачі
@@ -192,12 +239,14 @@ def get_services():
 
 
 def get_service(service_id: int):
+    if not 0 < service_id <= MAX_ID:
+        return None
     return get_db().execute("SELECT * FROM services WHERE id = ?", (service_id,)).fetchone()
 
 
 def get_services_by_ids(ids):
     """Послуги за списком id. Кількість `?` будуємо за довжиною списку, значення - параметри."""
-    ids = list(ids)
+    ids = [i for i in ids if isinstance(i, int) and 0 < i <= MAX_ID]
     if not ids:
         return []
     placeholders = ",".join("?" * len(ids))
@@ -298,23 +347,36 @@ def delete_order(order_id: int) -> None:
 
 # ---------------------------------------------------------------- вакансії
 
-def search_vacancies(query: str = "", city: str = "", min_salary: int = 0, active_only: bool = True):
-    """Пошук вакансій: текст у назві або компанії, місто, мінімальна зарплата."""
+def search_vacancies(query: str = "", city: str = "", min_salary: int = 0, active_only: bool = True,
+                     sort: str = "salary_desc"):
+    """Пошук вакансій: текст у назві або компанії, місто, мінімальна зарплата; сортування з VACANCY_SORTS."""
     sql = "SELECT * FROM vacancies WHERE salary_max >= ?"
     params: list = [min_salary]
     if active_only:
         sql += " AND is_active = 1"
     if query:
-        sql += " AND (lower_text(title) LIKE ? OR lower_text(company) LIKE ?)"
-        params += [f"%{query.lower()}%"] * 2
+        sql += " AND (lower_text(title) LIKE ? ESCAPE '\\' OR lower_text(company) LIKE ? ESCAPE '\\')"
+        params += [like_pattern(query)] * 2
     if city:
         sql += " AND city = ?"
         params.append(city)
-    return get_db().execute(sql + " ORDER BY salary_max DESC", params).fetchall()
+    order_by = VACANCY_SORTS.get(sort, VACANCY_SORTS["salary_desc"])[1]   # лише відомі варіанти, без вставки тексту
+    return get_db().execute(f"{sql} ORDER BY {order_by}", params).fetchall()
 
 
 def get_vacancy(vacancy_id: int):
+    if not 0 < vacancy_id <= MAX_ID:
+        return None
     return get_db().execute("SELECT * FROM vacancies WHERE id = ?", (vacancy_id,)).fetchone()
+
+
+def similar_vacancies(vacancy, limit: int = 3):
+    """Інші активні вакансії в тому ж місті або в тій же компанії (для сторінки вакансії)."""
+    return get_db().execute(
+        "SELECT * FROM vacancies WHERE is_active = 1 AND id != ? AND (city = ? OR company = ?) "
+        "ORDER BY (city = ?) DESC, salary_max DESC LIMIT ?",
+        (vacancy["id"], vacancy["city"], vacancy["company"], vacancy["city"], limit),
+    ).fetchall()
 
 
 def get_cities():
@@ -323,24 +385,25 @@ def get_cities():
     return [r["city"] for r in rows]
 
 
-def add_vacancy(title, company, city, salary_min, salary_max, employment, is_active=1) -> int:
+def add_vacancy(title, company, city, salary_min, salary_max, employment, is_active=1, description="") -> int:
     db = get_db()
     with db:
         cur = db.execute(
-            "INSERT INTO vacancies (title, company, city, salary_min, salary_max, employment, is_active) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (title, company, city, salary_min, salary_max, employment, is_active),
+            "INSERT INTO vacancies (title, company, city, salary_min, salary_max, employment, is_active, description) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (title, company, city, salary_min, salary_max, employment, is_active, description),
         )
     return cur.lastrowid
 
 
-def update_vacancy(vacancy_id, title, company, city, salary_min, salary_max, employment, is_active) -> None:
+def update_vacancy(vacancy_id, title, company, city, salary_min, salary_max, employment, is_active,
+                   description="") -> None:
     db = get_db()
     with db:
         db.execute(
             "UPDATE vacancies SET title = ?, company = ?, city = ?, salary_min = ?, salary_max = ?, "
-            "employment = ?, is_active = ? WHERE id = ?",
-            (title, company, city, salary_min, salary_max, employment, is_active, vacancy_id),
+            "employment = ?, is_active = ?, description = ? WHERE id = ?",
+            (title, company, city, salary_min, salary_max, employment, is_active, description, vacancy_id),
         )
 
 
@@ -362,6 +425,8 @@ def add_candidate(full_name, email, phone, position, experience, expected_salary
             (full_name, email, phone, position, experience, expected_salary, vacancy_id,
              CANDIDATE_STATUSES[0], notes, now()),
         )
+        db.execute("INSERT INTO candidate_history (candidate_id, old_status, new_status, note, changed_at) "
+                   "VALUES (?, NULL, ?, 'Резюме отримано', ?)", (cur.lastrowid, CANDIDATE_STATUSES[0], now()))
     return cur.lastrowid
 
 
@@ -371,8 +436,8 @@ def search_candidates(query: str = "", status: str = ""):
            "LEFT JOIN vacancies v ON c.vacancy_id = v.id WHERE 1 = 1")
     params: list = []
     if query:
-        sql += " AND (lower_text(c.full_name) LIKE ? OR lower_text(c.position) LIKE ?)"
-        params += [f"%{query.lower()}%"] * 2
+        sql += " AND (lower_text(c.full_name) LIKE ? ESCAPE '\\' OR lower_text(c.position) LIKE ? ESCAPE '\\')"
+        params += [like_pattern(query)] * 2
     if status:
         sql += " AND c.status = ?"
         params.append(status)
@@ -380,6 +445,8 @@ def search_candidates(query: str = "", status: str = ""):
 
 
 def get_candidate(candidate_id: int):
+    if not 0 < candidate_id <= MAX_ID:
+        return None
     return get_db().execute(
         "SELECT c.*, v.title AS vacancy_title FROM candidates c "
         "LEFT JOIN vacancies v ON c.vacancy_id = v.id WHERE c.id = ?",
@@ -392,7 +459,17 @@ def update_candidate(candidate_id: int, status: str, notes: str) -> None:
         raise ValueError(f"Невідомий статус: {status}")
     db = get_db()
     with db:
+        row = db.execute("SELECT status FROM candidates WHERE id = ?", (candidate_id,)).fetchone()
         db.execute("UPDATE candidates SET status = ?, notes = ? WHERE id = ?", (status, notes, candidate_id))
+        if row is not None and row["status"] != status:       # в історію пишемо лише справжню зміну етапу
+            db.execute("INSERT INTO candidate_history (candidate_id, old_status, new_status, note, changed_at) "
+                       "VALUES (?, ?, ?, ?, ?)", (candidate_id, row["status"], status, notes[:200], now()))
+
+
+def get_candidate_history(candidate_id: int):
+    """Зміни статусу кандидата від найновішої."""
+    return get_db().execute("SELECT * FROM candidate_history WHERE candidate_id = ? ORDER BY id DESC",
+                            (candidate_id,)).fetchall()
 
 
 def delete_candidate(candidate_id: int) -> None:
@@ -408,3 +485,36 @@ def count_by_status(table: str, statuses: list) -> dict:
     rows = get_db().execute(f"SELECT status, COUNT(*) AS n FROM {table} GROUP BY status").fetchall()
     counts = {r["status"]: r["n"] for r in rows}
     return {s: counts.get(s, 0) for s in statuses}
+
+
+# -------------------------------------------------------------- статистика
+
+def get_statistics() -> dict:
+    """Зведені дані для сторінки статистики в адмін-панелі (лабораторна 09)."""
+    db = get_db()
+    one = lambda sql: db.execute(sql).fetchone()[0]          # noqa: E731 - коротка допоміжна функція
+    hired = one("SELECT COUNT(*) FROM candidates WHERE status = 'Працевлаштований'")
+    total_candidates = one("SELECT COUNT(*) FROM candidates")
+    return {
+        "totals": {
+            "vacancies": one("SELECT COUNT(*) FROM vacancies WHERE is_active = 1"),
+            "candidates": total_candidates,
+            "orders": one("SELECT COUNT(*) FROM orders WHERE status != 'Скасовано'"),
+            "revenue": one("SELECT COALESCE(SUM(total_price), 0) FROM orders WHERE status != 'Скасовано'"),
+            "hire_rate": round(100 * hired / total_candidates) if total_candidates else 0,
+        },
+        "candidates_by_status": count_by_status("candidates", CANDIDATE_STATUSES),
+        "orders_by_status": count_by_status("orders", ORDER_STATUSES),
+        "vacancies_by_city": db.execute(
+            "SELECT city AS label, COUNT(*) AS value FROM vacancies WHERE is_active = 1 "
+            "GROUP BY city ORDER BY value DESC, city").fetchall(),
+        "salary_by_position": db.execute(
+            "SELECT position AS label, ROUND(AVG(expected_salary)) AS value, COUNT(*) AS n FROM candidates "
+            "GROUP BY position ORDER BY value DESC LIMIT 8").fetchall(),
+        "revenue_by_month": db.execute(
+            "SELECT substr(date, 1, 7) AS label, SUM(total_price) AS value FROM orders WHERE status != 'Скасовано' "
+            "GROUP BY label ORDER BY label DESC LIMIT 6").fetchall()[::-1],
+        "popular_vacancies": db.execute(
+            "SELECT v.id, v.title, v.company, COUNT(c.id) AS n FROM vacancies v "
+            "JOIN candidates c ON c.vacancy_id = v.id GROUP BY v.id ORDER BY n DESC, v.title LIMIT 5").fetchall(),
+    }

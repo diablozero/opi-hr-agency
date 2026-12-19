@@ -15,7 +15,7 @@
     </section>
     <section class="bg-white rounded-xl shadow-sm p-5">
         <h2 class="font-semibold mb-2">Змінити статус</h2>
-        <form action="{{ url_for('admin.update_order', order_id=order.id) }}" method="post" class="flex gap-2">
+        <form action="{{ url_for('admin.update_order', order_id=order.id) }}" method="post" class="flex gap-2">{{ csrf_field() }}
             <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 flex-1" aria-label="Статус замовлення">
                 {% for s in statuses %}<option {{ 'selected' if s == order.status }}>{{ s }}</option>{% endfor %}
             </select>

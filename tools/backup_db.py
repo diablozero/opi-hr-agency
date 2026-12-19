@@ -12,6 +12,7 @@ import os
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -24,7 +25,8 @@ def backup_once() -> Path:
     """Створює одну копію бази й прибирає зайві старі копії. Повертає шлях до нової копії."""
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     target = BACKUP_DIR / f"db-{datetime.now():%Y%m%d-%H%M%S}.sqlite"
-    with sqlite3.connect(DATABASE) as source, sqlite3.connect(target) as copy:
+    # closing(): «with sqlite3.connect()» лише завершує транзакцію, а з'єднання не закриває
+    with closing(sqlite3.connect(DATABASE)) as source, closing(sqlite3.connect(target)) as copy:
         source.backup(copy)
     for old in sorted(BACKUP_DIR.glob("db-*.sqlite"))[:-KEEP]:
         old.unlink()

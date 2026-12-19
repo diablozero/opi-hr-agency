@@ -9,7 +9,9 @@ import sqlite3
 from flask import Blueprint, jsonify, request, url_for
 
 import models
-from validators import parse_number, validate_candidate, validate_feedback, validate_order, validate_service, validate_vacancy
+from validators import (
+    MAX_SALARY, parse_number, validate_candidate, validate_feedback, validate_order, validate_service, validate_vacancy,
+)
 
 from .api_common import api_key_required, error, read_json, row_to_dict
 from .catalog import MAX_QUANTITY
@@ -158,6 +160,7 @@ def list_vacancies():
     min_salary = parse_number(request.args.get("min_salary", 0), integer=True)
     if min_salary is None or min_salary < 0:
         return error("min_salary має бути цілим невід'ємним числом", 400)
+    min_salary = min(min_salary, MAX_SALARY)          # більше значення все одно нічого не знайде
     rows = models.search_vacancies(request.args.get("q", "").strip(), request.args.get("city", "").strip(), min_salary)
     return jsonify([row_to_dict(v) for v in rows]), 200
 

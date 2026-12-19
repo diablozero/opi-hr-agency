@@ -17,7 +17,10 @@
 </div>
 
 <section class="mb-10">
-    <h2 class="text-2xl font-semibold mb-3">Замовлення</h2>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-2xl font-semibold">Замовлення</h2>
+        <a href="{{ url_for('admin.export_orders') }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold hover:bg-slate-100">⬇ Експорт у CSV</a>
+    </div>
     {% if orders %}
     <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
         <table class="min-w-full">

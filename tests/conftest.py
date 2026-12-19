@@ -3,6 +3,7 @@ import pytest
 
 import models
 from app import app as flask_app
+from security import limiter
 
 API_KEY = "test-api-key"
 
@@ -10,7 +11,10 @@ API_KEY = "test-api-key"
 @pytest.fixture
 def app(tmp_path):
     """Застосунок з порожньою базою в тимчасовій директорії тесту."""
-    flask_app.config.update(TESTING=True, DATABASE=str(tmp_path / "test.db"), API_KEY=API_KEY)
+    # CSRF і обмеження частоти вимкнені для більшості тестів (їх перевіряють окремі тести у test_security.py)
+    flask_app.config.update(TESTING=True, DATABASE=str(tmp_path / "test.db"), API_KEY=API_KEY,
+                            CSRF_ENABLED=False, RATELIMIT_ENABLED=False)
+    limiter.clear()
     with flask_app.app_context():
         models.init_db()
     yield flask_app

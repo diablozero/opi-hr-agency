@@ -10,6 +10,8 @@ PHONE_RE = re.compile(r"^\+?[\d\s()-]{10,20}$")
 
 MAX_SALARY = 1_000_000
 MAX_EXPERIENCE = 60
+MAX_DESCRIPTION = 3000
+MAX_ID = 2 ** 63 - 1          # найбільше ціле, яке зберігає SQLite
 EMPLOYMENT_TYPES = ["повна зайнятість", "часткова зайнятість", "віддалена робота", "змінний графік"]
 
 
@@ -100,9 +102,13 @@ def validate_vacancy(data: dict):
         errors.append(f"Зарплата має бути від 0 до {MAX_SALARY}.")
     elif salary_min > salary_max:
         errors.append("Мінімальна зарплата не може бути більшою за максимальну.")
+    description = clean(data, "description")
+    if len(description) > MAX_DESCRIPTION:
+        errors.append(f"Опис вакансії - не більше {MAX_DESCRIPTION} символів.")
     active = data.get("is_active") in (True, 1, "1", "on", "true")
     return {"title": title, "company": company, "city": city, "salary_min": salary_min or 0,
-            "salary_max": salary_max or 0, "employment": employment, "is_active": int(active)}, errors
+            "salary_max": salary_max or 0, "employment": employment, "is_active": int(active),
+            "description": description}, errors
 
 
 def validate_candidate(data: dict):
@@ -123,6 +129,9 @@ def validate_candidate(data: dict):
         errors.append(f"Стаж - ціле число від 0 до {MAX_EXPERIENCE}.")
     if salary is None or not 0 <= salary <= MAX_SALARY:
         errors.append(f"Бажана зарплата - ціле число від 0 до {MAX_SALARY}.")
+    if clean(data, "vacancy_id") and (vacancy_id is None or not 0 < vacancy_id <= MAX_ID):
+        errors.append("Некоректний номер вакансії.")
+        vacancy_id = None
     return {"full_name": full_name, "email": email, "phone": phone, "position": position,
             "experience": experience or 0, "expected_salary": salary or 0, "vacancy_id": vacancy_id,
             "notes": clean(data, "notes")[:1000]}, errors
@@ -140,3 +149,9 @@ def validate_registration(data: dict):
     elif password != (data.get("password2") or ""):
         errors.append("Паролі не збігаються.")
     return {"name": name, "email": email, "password": password}, errors
+
+
+def salary_filter(text) -> int:
+    """Значення фільтра «зарплата від» з адреси: некоректне чи від'ємне - 0, завелике - MAX_SALARY."""
+    value = parse_number(text or 0, integer=True)
+    return min(max(value or 0, 0), MAX_SALARY)

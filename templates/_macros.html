@@ -9,7 +9,7 @@
 {% endmacro %}
 
 {% macro button(text, kind='primary') %}
-<button type="submit" class="rounded-lg px-4 py-2 font-semibold cursor-pointer {{ 'bg-brand text-white hover:bg-brand-dark' if kind == 'primary' else 'border border-slate-300 hover:bg-slate-100' }}">{{ text }}</button>
+<button type="submit" data-loading="Зачекайте…" class="rounded-lg disabled:opacity-60 disabled:cursor-wait px-4 py-2 font-semibold cursor-pointer {{ 'bg-brand text-white hover:bg-brand-dark' if kind == 'primary' else 'border border-slate-300 hover:bg-slate-100' }}">{{ text }}</button>
 {% endmacro %}
 
 {% macro status_badge(status) %}
@@ -24,14 +24,36 @@
 {% macro admin_nav(active) %}
 <nav class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3 text-sm font-semibold">
     {% for key, endpoint, title in [('dashboard', 'admin.dashboard', 'Замовлення та відгуки'), ('services', 'admin.services', 'Послуги'),
-                                    ('vacancies', 'admin.vacancies', 'Вакансії'), ('candidates', 'admin.candidates', 'Кандидати')] %}
+                                    ('vacancies', 'admin.vacancies', 'Вакансії'), ('candidates', 'admin.candidates', 'Кандидати'),
+                                    ('stats', 'admin.statistics', '📊 Статистика')] %}
     <a href="{{ url_for(endpoint) }}" class="rounded-lg px-3 py-1.5 {{ 'bg-brand text-white' if active == key else 'text-slate-600 hover:bg-slate-200' }}">{{ title }}</a>
     {% endfor %}
 </nav>
 {% endmacro %}
 
 {% macro delete_form(action, question) %}
-<form action="{{ action }}" method="post" class="inline" onsubmit="return confirm('{{ question }}')">
+{# Текст підтвердження - в атрибуті data-confirm, а не всередині JavaScript: апостроф у назві
+   («Інженер з об'єктів») раніше ламав скрипт, і запис видалявся без підтвердження #}
+<form action="{{ action }}" method="post" class="inline" data-confirm="{{ question }}">{{ csrf_field() }}
     <button type="submit" class="text-red-600 hover:underline cursor-pointer">Видалити</button>
 </form>
+{% endmacro %}
+
+{% macro pagination(page, pages, endpoint, args) %}
+{% if pages > 1 %}
+<nav class="mt-6 flex flex-wrap items-center justify-center gap-1" aria-label="Сторінки">
+    {% if page > 1 %}<a href="{{ url_for(endpoint, page=page - 1, **args) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-100" rel="prev">← Назад</a>{% endif %}
+    {% for p in range(1, pages + 1) %}
+    <a href="{{ url_for(endpoint, page=p, **args) }}" class="rounded-lg px-3 py-1.5 {{ 'bg-brand text-white font-semibold' if p == page else 'border border-slate-300 bg-white hover:bg-slate-100' }}" {{ 'aria-current="page"'|safe if p == page }}>{{ p }}</a>
+    {% endfor %}
+    {% if page < pages %}<a href="{{ url_for(endpoint, page=page + 1, **args) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-100" rel="next">Далі →</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro favorite_button(vacancy, big=false) %}
+<button type="button" data-favorite="{{ vacancy.id }}" aria-pressed="false" title="Додати до обраних"
+        class="favorite-btn shrink-0 rounded-full border border-slate-300 bg-white text-slate-400 hover:text-rose-500 cursor-pointer {{ 'px-4 py-2 text-base' if big else 'w-9 h-9 text-lg' }}">
+    <span aria-hidden="true">♥</span>{% if big %}<span class="ml-1 text-sm font-semibold favorite-label">До обраних</span>{% else %}<span class="sr-only">Обрана вакансія</span>{% endif %}
+</button>
 {% endmacro %}

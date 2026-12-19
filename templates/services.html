@@ -16,7 +16,7 @@
         <p class="text-slate-600 mt-2 flex-1">{{ s.description }}</p>
         <div class="mt-4 flex items-center justify-between gap-2">
             <span class="font-bold text-brand">від {{ s.price|money }}</span>
-            <form action="{{ url_for('catalog.add_to_cart', service_id=s.id) }}" method="post">
+            <form action="{{ url_for('catalog.add_to_cart', service_id=s.id) }}" method="post">{{ csrf_field() }}
                 <button class="border border-brand text-brand hover:bg-brand-light px-3 py-1.5 rounded-lg font-semibold cursor-pointer">+ До заявки</button>
             </form>
         </div>
